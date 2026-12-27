@@ -120,23 +120,59 @@
       background: #000;
       z-index: 2;
     }
-    .screen video[hidden], .fallback[hidden] { display: none; }
+    .screen video[hidden], .fallback[hidden], .fs-btn[hidden] { display: none; }
+    .fs-btn {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      z-index: 4;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(10, 10, 13, 0.72);
+      backdrop-filter: blur(8px);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .fs-btn:hover {
+      background: rgba(10, 10, 13, 0.9);
+      border-color: rgba(232, 173, 87, 0.55);
+      color: var(--accent);
+    }
+    .fs-btn:active { transform: scale(0.92); }
+    .fs-btn svg { width: 19px; height: 19px; }
 
     .fallback {
+      position: relative;
       display: grid; place-items: center;
-      width: 100%; height: 100%; gap: 10px;
+      width: 100%; height: 100%;
+      background: #0d0d11 url("./cover.jpg") center / cover no-repeat;
     }
-    .bars { display: flex; align-items: center; gap: 7px; height: 48px; }
+    .fallback::after {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(10, 10, 13, 0.25) 0%, rgba(10, 10, 13, 0.52) 60%, rgba(10, 10, 13, 0.85) 100%);
+      pointer-events: none;
+    }
+    .bars {
+      position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 2; display: flex; align-items: flex-end; gap: 6px; height: 34px;
+    }
     .bars span {
-      width: 6px; border-radius: 99px;
+      width: 5px; border-radius: 99px;
       background: linear-gradient(180deg, #f5cb80, #df9936);
-      opacity: 0.42; height: 16px;
+      opacity: 0.55; height: 12px;
+      box-shadow: 0 0 12px rgba(232, 173, 87, 0.35);
       transition: opacity 0.25s ease;
     }
-    .bars span:nth-child(2) { height: 30px; }
-    .bars span:nth-child(3) { height: 44px; }
-    .bars span:nth-child(4) { height: 28px; }
-    .bars span:nth-child(5) { height: 16px; }
+    .bars span:nth-child(2) { height: 22px; }
+    .bars span:nth-child(3) { height: 32px; }
+    .bars span:nth-child(4) { height: 20px; }
+    .bars span:nth-child(5) { height: 12px; }
     .screen.playing .bars span {
       opacity: 1;
       animation: bounce 1.05s ease-in-out infinite;
@@ -146,9 +182,177 @@
     .screen.playing .bars span:nth-child(4) { animation-delay: 0.42s; }
     .screen.playing .bars span:nth-child(5) { animation-delay: 0.56s; }
     @keyframes bounce {
-      0%, 100% { transform: scaleY(0.45); }
+      0%, 100% { transform: scaleY(0.42); }
       50% { transform: scaleY(1); }
     }
+
+    /* Sleek Legendary Live Clock */
+    .clock-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(135deg, #16161d 0%, #101015 100%);
+      border: 1px solid rgba(232, 173, 87, 0.18);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.14s ease;
+    }
+    .clock-card:hover { border-color: rgba(232, 173, 87, 0.42); }
+    .clock-card:active { transform: scale(0.99); }
+    .clock-left { display: flex; flex-direction: column; gap: 3px; }
+    .clock-time {
+      direction: ltr;
+      text-align: right;
+      font-size: clamp(2rem, 4.8vw, 2.9rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      text-shadow: 0 0 28px rgba(232, 173, 87, 0.22);
+    }
+    .clock-time .colon {
+      color: var(--accent);
+      animation: blinkColon 1s steps(1) infinite;
+    }
+    .clock-time .secs {
+      font-size: 0.42em;
+      color: var(--muted);
+      font-weight: 500;
+      margin-left: 5px;
+    }
+    .clock-time .ampm {
+      font-size: 0.36em;
+      color: var(--accent);
+      font-weight: 600;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    @keyframes blinkColon {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0.3; }
+    }
+    .clock-date {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .clock-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .night-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(232, 173, 87, 0.32);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .bt-hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Full-screen OLED Nightstand Clock Overlay */
+    .night-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: #000000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 28px;
+      text-align: center;
+      user-select: none;
+    }
+    .night-overlay[hidden] { display: none; }
+    .night-time {
+      direction: ltr;
+      font-size: clamp(4.2rem, 18vw, 10rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      color: rgba(232, 173, 87, 0.92);
+      text-shadow: 0 0 48px rgba(232, 173, 87, 0.25);
+    }
+    .night-time .colon { animation: blinkColon 1s steps(1) infinite; }
+    .night-date {
+      font-size: 1.05rem;
+      color: rgba(245, 244, 240, 0.55);
+    }
+    .night-track {
+      margin-top: 8px;
+      font-size: 0.95rem;
+      color: rgba(245, 244, 240, 0.65);
+      max-width: 520px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .night-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .night-btn {
+      height: 46px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(245, 244, 240, 0.88);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .night-exit-hint {
+      position: absolute;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      font-size: 0.78rem;
+      color: rgba(245, 244, 240, 0.35);
+    }
+
+    /* Bluetooth card info */
+    .bt-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--elevated);
+      border: 1px solid var(--border);
+    }
+    .bt-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: rgba(94, 168, 255, 0.14);
+      border: 1px solid rgba(94, 168, 255, 0.28);
+      color: #6ab4ff;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .bt-icon svg { width: 19px; height: 19px; }
+    .bt-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .bt-copy strong { font-size: 0.86rem; }
+    .bt-copy span { font-size: 0.76rem; color: var(--muted); line-height: 1.45; }
 
     .badge {
       position: absolute; top: 12px; right: 12px; z-index: 3;
@@ -401,6 +605,20 @@
       <input id="filePicker" type="file" accept="video/*,audio/*" multiple hidden />
     </header>
 
+    <section class="clock-card" id="clockCard" role="button" tabindex="0" aria-label="افتح وضع ساعة الليل">
+      <div class="clock-left">
+        <div class="clock-time" id="clockTime">--<span class="colon">:</span>--</div>
+        <div class="clock-date" id="clockDate">—</div>
+      </div>
+      <div class="clock-actions">
+        <span class="night-pill">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          وضع الليل
+        </span>
+        <span class="bt-hint">اضغط لتكبير الساعة</span>
+      </div>
+    </section>
+
     <main class="grid">
       <section class="card player">
         <div class="screen" id="screen">
@@ -411,6 +629,14 @@
             </div>
           </div>
           <span class="badge" id="voiceBadge" hidden>تركيز الصوت</span>
+          <button class="fs-btn" id="fsBtn" type="button" aria-label="تكبير الفيديو" title="تكبير الفيديو" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 3 21 3 21 9"/>
+              <polyline points="9 21 3 21 3 15"/>
+              <line x1="21" y1="3" x2="14" y2="10"/>
+              <line x1="3" y1="21" x2="10" y2="14"/>
+            </svg>
+          </button>
         </div>
 
         <div class="meta">
@@ -511,8 +737,32 @@
           </div>
           <a class="ext-btn gold" style="width:100%;" href="https://vocalremover.org" target="_blank" rel="noopener noreferrer">فصل الكلام عن الموسيقى (Vocal Remover) ↗</a>
         </div>
+
+        <div class="bt-row">
+          <div class="bt-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/>
+            </svg>
+          </div>
+          <div class="bt-copy">
+            <strong>تحكم سماعات البلوتوث مفعّل</strong>
+            <span>اضغط أو اضغط مرتين على السماعة للتشغيل، الإيقاف، التالي، أو السابق — حتى والشاشة طافية.</span>
+          </div>
+        </div>
       </section>
     </main>
+  </div>
+
+  <!-- Full-screen OLED Nightstand Clock -->
+  <div class="night-overlay" id="nightOverlay" hidden>
+    <div class="night-time" id="nightTime">--<span class="colon">:</span>--</div>
+    <div class="night-date" id="nightDate">—</div>
+    <div class="night-track" id="nightTrack">صوتك جاهز</div>
+    <div class="night-controls">
+      <button class="night-btn" id="nightPlayBtn" type="button">تشغيل / إيقاف</button>
+      <button class="night-btn" id="nightCloseBtn" type="button">رجوع للمشغّل</button>
+    </div>
+    <div class="night-exit-hint">اضغط في أي مكان فارغ للخروج</div>
   </div>
 
   <script>
@@ -575,10 +825,37 @@
         (f.type && f.type.startsWith("video/")) ||
         /\.(mp4|mov|webm|m4v|mkv|avi)$/i.test(f.name || "");
 
+      const fsBtn = document.getElementById("fsBtn");
+
       const showVideo = (show) => {
         media.hidden = !show;
         fallback.hidden = show;
+        fsBtn.hidden = !show;
       };
+
+      function toggleFullscreen() {
+        if (media.hidden) return;
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          return;
+        }
+        // iPad Safari native video fullscreen
+        if (typeof media.webkitEnterFullscreen === "function") {
+          try { media.webkitEnterFullscreen(); return; } catch (_) {}
+        }
+        if (media.requestFullscreen) {
+          media.requestFullscreen().catch(() => {});
+        } else if (screen.requestFullscreen) {
+          screen.requestFullscreen().catch(() => {});
+        }
+      }
+
+      fsBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleFullscreen();
+      });
+      media.addEventListener("dblclick", toggleFullscreen);
 
       function toggleVoice(on) {
         voiceOn = on;
@@ -604,20 +881,111 @@
         }
       }
 
+      function syncPositionState() {
+        if (!("mediaSession" in navigator) || !navigator.mediaSession.setPositionState) return;
+        if (!Number.isFinite(media.duration) || media.duration <= 0) return;
+        try {
+          navigator.mediaSession.setPositionState({
+            duration: media.duration,
+            playbackRate: media.playbackRate || 1,
+            position: Math.min(media.currentTime, media.duration),
+          });
+        } catch (_) {}
+      }
+
       function syncMediaSession(it) {
         if (!("mediaSession" in navigator) || !it) return;
+        const coverUrl = new URL("./cover.jpg", window.location.href).href;
         navigator.mediaSession.metadata = new MediaMetadata({
           title: it.title,
-          artist: it.sub,
+          artist: it.sub || "سماعات بلوتوث",
           album: "صوتك",
+          artwork: [
+            { src: coverUrl, sizes: "1280x720", type: "image/jpeg" },
+          ],
         });
-        navigator.mediaSession.setActionHandler("play", () => media.play().catch(() => {}));
-        navigator.mediaSession.setActionHandler("pause", () => media.pause());
-        navigator.mediaSession.setActionHandler("seekbackward", () => { media.currentTime = Math.max(0, media.currentTime - 15); });
-        navigator.mediaSession.setActionHandler("seekforward", () => { media.currentTime = Math.min(media.duration || 0, media.currentTime + 15); });
-        navigator.mediaSession.setActionHandler("previoustrack", () => { if (items.length) playAt((idx - 1 + items.length) % items.length); });
-        navigator.mediaSession.setActionHandler("nexttrack", () => { if (items.length) playAt((idx + 1) % items.length); });
+        const safeSet = (action, fn) => {
+          try { navigator.mediaSession.setActionHandler(action, fn); } catch (_) {}
+        };
+        safeSet("play", () => media.play().catch(() => {}));
+        safeSet("pause", () => media.pause());
+        safeSet("stop", () => { media.pause(); media.currentTime = 0; syncPositionState(); });
+        safeSet("seekbackward", (d) => {
+          media.currentTime = Math.max(0, media.currentTime - (d?.seekOffset || 15));
+          syncPositionState();
+        });
+        safeSet("seekforward", (d) => {
+          media.currentTime = Math.min(media.duration || 0, media.currentTime + (d?.seekOffset || 15));
+          syncPositionState();
+        });
+        safeSet("previoustrack", () => { if (items.length) playAt((idx - 1 + items.length) % items.length); });
+        safeSet("nexttrack", () => { if (items.length) playAt((idx + 1) % items.length); });
+        safeSet("seekto", (d) => {
+          if (d?.seekTime != null && Number.isFinite(d.seekTime)) {
+            media.currentTime = d.seekTime;
+            syncPositionState();
+          }
+        });
       }
+
+      // Live Arabic Clock + Full-screen OLED Nightstand Mode
+      const clockCard = document.getElementById("clockCard");
+      const clockTime = document.getElementById("clockTime");
+      const clockDate = document.getElementById("clockDate");
+      const nightOverlay = document.getElementById("nightOverlay");
+      const nightTime = document.getElementById("nightTime");
+      const nightDate = document.getElementById("nightDate");
+      const nightTrack = document.getElementById("nightTrack");
+      const nightPlayBtn = document.getElementById("nightPlayBtn");
+      const nightCloseBtn = document.getElementById("nightCloseBtn");
+
+      const dateFmt = new Intl.DateTimeFormat("ar-JO", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      });
+
+      function updateClock() {
+        const now = new Date();
+        let h = now.getHours();
+        const ampm = h >= 12 ? "م" : "ص";
+        h = h % 12 || 12;
+        const m = String(now.getMinutes()).padStart(2, "0");
+        const s = String(now.getSeconds()).padStart(2, "0");
+        const dateStr = dateFmt.format(now);
+        clockTime.innerHTML = `<span class="ampm">${ampm}</span>${String(h).padStart(2, "0")}<span class="colon">:</span>${m}<span class="secs">${s}</span>`;
+        clockDate.textContent = dateStr;
+        nightTime.innerHTML = `${String(h).padStart(2, "0")}<span class="colon">:</span>${m}`;
+        nightDate.textContent = `${dateStr} • ${ampm}`;
+        if (idx >= 0 && items[idx]) {
+          nightTrack.textContent = items[idx].title;
+        }
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      clockCard.addEventListener("click", () => {
+        nightOverlay.hidden = false;
+        updateClock();
+      });
+      clockCard.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          nightOverlay.hidden = false;
+          updateClock();
+        }
+      });
+      nightCloseBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        nightOverlay.hidden = true;
+      });
+      nightPlayBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        playBtn.click();
+      });
+      nightOverlay.addEventListener("click", () => {
+        nightOverlay.hidden = true;
+      });
 
       function render() {
         countEl.textContent = `${items.length} ${items.length === 1 ? "مقطع" : "مقاطع"}`;
@@ -770,10 +1138,12 @@
         seekBar.max = media.duration || 100;
         durEl.textContent = fmt(media.duration);
         if (media.videoWidth > 0) showVideo(true);
+        syncPositionState();
       });
       media.addEventListener("timeupdate", () => {
         if (!seekBar.matches(":active")) seekBar.value = media.currentTime || 0;
         curEl.textContent = fmt(media.currentTime);
+        syncPositionState();
       });
       seekBar.addEventListener("change", () => {
         if (Number.isFinite(media.duration)) media.currentTime = Number(seekBar.value);
