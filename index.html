@@ -622,13 +622,18 @@
     <main class="grid">
       <section class="card player">
         <div class="screen" id="screen">
-          <video id="media" preload="metadata" playsinline webkit-playsinline hidden></video>
+          <video id="media" preload="metadata" playsinline webkit-playsinline x-webkit-airplay="allow" hidden></video>
+          <audio id="audioEngine" preload="metadata" playsinline webkit-playsinline x-webkit-airplay="allow"></audio>
           <div class="fallback" id="fallback">
             <div class="bars" aria-hidden="true">
               <span></span><span></span><span></span><span></span><span></span>
             </div>
           </div>
           <span class="badge" id="voiceBadge" hidden>تركيز الصوت</span>
+          <button class="fs-btn audio-only-btn" id="audioOnlyBtn" type="button" aria-label="وضع الصوت فقط لقفل الشاشة" title="صوت فقط لقفل الشاشة" hidden>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+            <span id="audioOnlyTxt">صوت فقط</span>
+          </button>
           <button class="fs-btn" id="fsBtn" type="button" aria-label="تكبير الفيديو" title="تكبير الفيديو" hidden>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="15 3 21 3 21 9"/>
@@ -767,9 +772,18 @@
 
   <script>
     (() => {
-      const media = document.getElementById("media");
+      // Tell iPadOS / iOS Safari this is a dedicated playback app (do not mute on lock/silent switch)
+      if ("audioSession" in navigator) {
+        try { navigator.audioSession.type = "playback"; } catch (_) {}
+      }
+
+      const videoEl = document.getElementById("media");
+      const audioEl = document.getElementById("audioEngine");
       const screen = document.getElementById("screen");
       const fallback = document.getElementById("fallback");
+      const fsBtn = document.getElementById("fsBtn");
+      const audioOnlyBtn = document.getElementById("audioOnlyBtn");
+      const audioOnlyTxt = document.getElementById("audioOnlyTxt");
       const voiceBadge = document.getElementById("voiceBadge");
       const titleEl = document.getElementById("title");
       const subEl = document.getElementById("subtitle");
@@ -777,8 +791,6 @@
       const curEl = document.getElementById("cur");
       const durEl = document.getElementById("dur");
       const playBtn = document.getElementById("playBtn");
-      const playIcon = document.getElementById("playIcon");
-      const pauseIcon = document.getElementById("pauseIcon");
       const prevBtn = document.getElementById("prevBtn");
       const nextBtn = document.getElementById("nextBtn");
       const rewBtn = document.getElementById("rewBtn");
@@ -813,7 +825,14 @@
       let sleepTick = null;
       let sleepEnd = 0;
       let savedVol = 1;
-      let ctx, srcNode, hp, lp, pk, voiceOn = false;
+      let active = audioEl;
+      let audioOnlyMode = false;
+      let userPaused = true;
+
+      // Per-element Web Audio graph so Voice Focus never permanently hijacks audio on lock
+      let audioCtx = null;
+      const sourceNodes = new WeakMap();
+      let hp, lp, pk, voiceOn = false;
 
       const fmt = (s) => {
         if (!Number.isFinite(s) || s < 0) return "0:00";
@@ -825,27 +844,27 @@
         (f.type && f.type.startsWith("video/")) ||
         /\.(mp4|mov|webm|m4v|mkv|avi)$/i.test(f.name || "");
 
-      const fsBtn = document.getElementById("fsBtn");
-
-      const showVideo = (show) => {
-        media.hidden = !show;
-        fallback.hidden = show;
-        fsBtn.hidden = !show;
-      };
+      function setVisualMode(showVid, hasVideoSource) {
+        videoEl.hidden = !showVid;
+        fallback.hidden = showVid;
+        fsBtn.hidden = !showVid;
+        audioOnlyBtn.hidden = !hasVideoSource;
+        audioOnlyBtn.classList.toggle("on", audioOnlyMode);
+        audioOnlyTxt.textContent = audioOnlyMode ? "إظهار الفيديو" : "صوت فقط";
+      }
 
       function toggleFullscreen() {
-        if (media.hidden) return;
+        if (videoEl.hidden) return;
         if (document.fullscreenElement || document.webkitFullscreenElement) {
           if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
           else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
           return;
         }
-        // iPad Safari native video fullscreen
-        if (typeof media.webkitEnterFullscreen === "function") {
-          try { media.webkitEnterFullscreen(); return; } catch (_) {}
+        if (typeof videoEl.webkitEnterFullscreen === "function") {
+          try { videoEl.webkitEnterFullscreen(); return; } catch (_) {}
         }
-        if (media.requestFullscreen) {
-          media.requestFullscreen().catch(() => {});
+        if (videoEl.requestFullscreen) {
+          videoEl.requestFullscreen().catch(() => {});
         } else if (screen.requestFullscreen) {
           screen.requestFullscreen().catch(() => {});
         }
@@ -855,40 +874,59 @@
         e.stopPropagation();
         toggleFullscreen();
       });
-      media.addEventListener("dblclick", toggleFullscreen);
+      videoEl.addEventListener("dblclick", toggleFullscreen);
+
+      function routeAudioGraph(el, enable) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC || !el) return;
+        if (!enable && !audioCtx) return;
+
+        if (!audioCtx) {
+          audioCtx = new AC();
+          hp = audioCtx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 135;
+          lp = audioCtx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3600;
+          pk = audioCtx.createBiquadFilter(); pk.type = "peaking"; pk.frequency.value = 1600; pk.Q.value = 1.1; pk.gain.value = 5.5;
+          audioCtx.addEventListener("statechange", () => {
+            if (voiceOn && !userPaused && audioCtx.state === "suspended") {
+              audioCtx.resume().catch(() => {});
+            }
+          });
+        }
+
+        let src = sourceNodes.get(el);
+        if (!src) {
+          try {
+            src = audioCtx.createMediaElementSource(el);
+            sourceNodes.set(el, src);
+          } catch (_) {
+            return;
+          }
+        }
+        try { src.disconnect(); hp.disconnect(); lp.disconnect(); pk.disconnect(); } catch (_) {}
+        if (enable) {
+          if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+          src.connect(hp).connect(lp).connect(pk).connect(audioCtx.destination);
+        } else {
+          src.connect(audioCtx.destination);
+        }
+      }
 
       function toggleVoice(on) {
         voiceOn = on;
         voiceBtn.classList.toggle("on", on);
         voiceBtn.setAttribute("aria-pressed", String(on));
         voiceBadge.hidden = !on;
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        if (!ctx && on) {
-          ctx = new AC();
-          srcNode = ctx.createMediaElementSource(media);
-          hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 135;
-          lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3600;
-          pk = ctx.createBiquadFilter(); pk.type = "peaking"; pk.frequency.value = 1600; pk.Q.value = 1.1; pk.gain.value = 5.5;
-        }
-        if (!ctx || !srcNode) return;
-        try { srcNode.disconnect(); hp.disconnect(); lp.disconnect(); pk.disconnect(); } catch (_) {}
-        if (on) {
-          if (ctx.state === "suspended") ctx.resume().catch(() => {});
-          srcNode.connect(hp).connect(lp).connect(pk).connect(ctx.destination);
-        } else {
-          srcNode.connect(ctx.destination);
-        }
+        routeAudioGraph(active, on);
       }
 
       function syncPositionState() {
         if (!("mediaSession" in navigator) || !navigator.mediaSession.setPositionState) return;
-        if (!Number.isFinite(media.duration) || media.duration <= 0) return;
+        if (!Number.isFinite(active.duration) || active.duration <= 0) return;
         try {
           navigator.mediaSession.setPositionState({
-            duration: media.duration,
-            playbackRate: media.playbackRate || 1,
-            position: Math.min(media.currentTime, media.duration),
+            duration: active.duration,
+            playbackRate: active.playbackRate || 1,
+            position: Math.min(active.currentTime, active.duration),
           });
         } catch (_) {}
       }
@@ -907,22 +945,22 @@
         const safeSet = (action, fn) => {
           try { navigator.mediaSession.setActionHandler(action, fn); } catch (_) {}
         };
-        safeSet("play", () => media.play().catch(() => {}));
-        safeSet("pause", () => media.pause());
-        safeSet("stop", () => { media.pause(); media.currentTime = 0; syncPositionState(); });
+        safeSet("play", () => { userPaused = false; active.play().catch(() => {}); });
+        safeSet("pause", () => { userPaused = true; active.pause(); });
+        safeSet("stop", () => { userPaused = true; active.pause(); active.currentTime = 0; syncPositionState(); });
         safeSet("seekbackward", (d) => {
-          media.currentTime = Math.max(0, media.currentTime - (d?.seekOffset || 15));
+          active.currentTime = Math.max(0, active.currentTime - (d?.seekOffset || 15));
           syncPositionState();
         });
         safeSet("seekforward", (d) => {
-          media.currentTime = Math.min(media.duration || 0, media.currentTime + (d?.seekOffset || 15));
+          active.currentTime = Math.min(active.duration || 0, active.currentTime + (d?.seekOffset || 15));
           syncPositionState();
         });
         safeSet("previoustrack", () => { if (items.length) playAt((idx - 1 + items.length) % items.length); });
         safeSet("nexttrack", () => { if (items.length) playAt((idx + 1) % items.length); });
         safeSet("seekto", (d) => {
           if (d?.seekTime != null && Number.isFinite(d.seekTime)) {
-            media.currentTime = d.seekTime;
+            active.currentTime = d.seekTime;
             syncPositionState();
           }
         });
@@ -957,35 +995,18 @@
         clockDate.textContent = dateStr;
         nightTime.innerHTML = `${String(h).padStart(2, "0")}<span class="colon">:</span>${m}`;
         nightDate.textContent = `${dateStr} • ${ampm}`;
-        if (idx >= 0 && items[idx]) {
-          nightTrack.textContent = items[idx].title;
-        }
+        if (idx >= 0 && items[idx]) nightTrack.textContent = items[idx].title;
       }
       updateClock();
       setInterval(updateClock, 1000);
 
-      clockCard.addEventListener("click", () => {
-        nightOverlay.hidden = false;
-        updateClock();
-      });
+      clockCard.addEventListener("click", () => { nightOverlay.hidden = false; updateClock(); });
       clockCard.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          nightOverlay.hidden = false;
-          updateClock();
-        }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nightOverlay.hidden = false; updateClock(); }
       });
-      nightCloseBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        nightOverlay.hidden = true;
-      });
-      nightPlayBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        playBtn.click();
-      });
-      nightOverlay.addEventListener("click", () => {
-        nightOverlay.hidden = true;
-      });
+      nightCloseBtn.addEventListener("click", (e) => { e.stopPropagation(); nightOverlay.hidden = true; });
+      nightPlayBtn.addEventListener("click", (e) => { e.stopPropagation(); playBtn.click(); });
+      nightOverlay.addEventListener("click", () => { nightOverlay.hidden = true; });
 
       function render() {
         countEl.textContent = `${items.length} ${items.length === 1 ? "مقطع" : "مقاطع"}`;
@@ -1013,8 +1034,12 @@
             URL.revokeObjectURL(items[i].url);
             items.splice(i, 1);
             if (i === idx) {
-              media.pause(); media.removeAttribute("src"); idx = -1;
-              showVideo(false);
+              userPaused = true;
+              audioEl.pause(); audioEl.removeAttribute("src");
+              videoEl.pause(); videoEl.removeAttribute("src");
+              idx = -1;
+              audioOnlyMode = false;
+              setVisualMode(false, false);
               titleEl.textContent = "اختر فيديو أو صوت من جهازك";
               subEl.textContent = "يدعم التشغيل بالخلفية وأزرار مركز التحكم";
               seekBar.value = 0; curEl.textContent = "0:00"; durEl.textContent = "0:00";
@@ -1024,24 +1049,56 @@
         );
       }
 
-      function playAt(i) {
+      function playAt(i, startTime = 0, forceAudio = null) {
         idx = i;
         const it = items[i];
-        media.src = it.url;
-        media.playbackRate = speeds[speedI];
-        showVideo(it.isVideo);
+        if (forceAudio !== null) audioOnlyMode = forceAudio;
+
+        const useVideo = it.isVideo && !audioOnlyMode;
+        const prev = active;
+        if (prev && prev !== (useVideo ? videoEl : audioEl)) {
+          prev.pause();
+        }
+        active = useVideo ? videoEl : audioEl;
+        active.src = it.url;
+        active.playbackRate = speeds[speedI];
+        active.volume = savedVol;
+        if (voiceOn) routeAudioGraph(active, true);
+
+        setVisualMode(useVideo, it.isVideo);
         titleEl.textContent = it.title;
-        subEl.textContent = it.sub;
+        subEl.textContent = useVideo ? "فيديو — اضغط «صوت فقط» لتشغيل مستمر عند قفل الشاشة" : (it.isVideo ? "صوت فقط — يكمّل والشاشة طافية" : "صوت — يكمّل والشاشة طافية");
         syncMediaSession(it);
         render();
-        media.play().catch(() => {});
+
+        const beginPlay = () => {
+          if (startTime > 0 && Number.isFinite(active.duration)) {
+            active.currentTime = Math.min(startTime, Math.max(0, active.duration - 0.5));
+          }
+          userPaused = false;
+          active.play().catch(() => {});
+        };
+
+        if (startTime > 0) {
+          active.addEventListener("loadedmetadata", beginPlay, { once: true });
+        } else {
+          beginPlay();
+        }
       }
+
+      // One-tap toggle between Video and Audio-Only (<audio> keeps playing seamlessly with iPad locked!)
+      audioOnlyBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (idx < 0 || !items[idx] || !items[idx].isVideo) return;
+        const t = active.currentTime || 0;
+        playAt(idx, t, !audioOnlyMode);
+      });
 
       function clearSleep() {
         clearInterval(sleepTick);
         sleepTick = null;
         sleepEnd = 0;
-        media.volume = savedVol;
+        active.volume = savedVol;
         sleepTxt.textContent = "مؤقّت نوم";
         sleepClock.textContent = "غير مفعّل";
         sleepBtn.classList.remove("on");
@@ -1052,19 +1109,20 @@
         const clean = Math.max(1, Math.min(480, Math.round(Number(mins) || 0)));
         if (!clean) return;
         clearSleep();
-        savedVol = media.volume || 1;
+        savedVol = active.volume || 1;
         sleepEnd = Date.now() + clean * 60000;
         sleepBtn.classList.add("on");
         sleepStop.hidden = false;
         const tick = () => {
           const left = sleepEnd - Date.now();
           if (left <= 0) {
-            media.pause();
+            userPaused = true;
+            active.pause();
             clearSleep();
             sleepClock.textContent = "تم الإيقاف";
             return;
           }
-          if (left <= 10000) media.volume = Math.max(0, (left / 10000) * savedVol);
+          if (left <= 10000) active.volume = Math.max(0, (left / 10000) * savedVol);
           const sec = Math.ceil(left / 1000);
           sleepClock.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
           sleepTxt.textContent = `${Math.max(1, Math.ceil(sec / 60))} د`;
@@ -1072,6 +1130,56 @@
         tick();
         sleepTick = setInterval(tick, 500);
       }
+
+      function bindMediaEvents(el) {
+        el.addEventListener("play", () => {
+          if (el !== active) return;
+          userPaused = false;
+          playBtn.classList.add("is-playing");
+          screen.classList.add("playing");
+          if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
+        });
+        el.addEventListener("pause", () => {
+          if (el !== active) return;
+          playBtn.classList.remove("is-playing");
+          screen.classList.remove("playing");
+          if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
+        });
+        el.addEventListener("ended", () => {
+          if (el !== active) return;
+          const mode = modes[modeI].id;
+          if (mode === "one") { active.currentTime = 0; active.play().catch(() => {}); }
+          else if (idx + 1 < items.length) playAt(idx + 1);
+          else if (mode === "all" && items.length) playAt(0);
+        });
+        el.addEventListener("loadedmetadata", () => {
+          if (el !== active) return;
+          seekBar.max = active.duration || 100;
+          durEl.textContent = fmt(active.duration);
+          syncPositionState();
+        });
+        el.addEventListener("timeupdate", () => {
+          if (el !== active) return;
+          if (!seekBar.matches(":active")) seekBar.value = active.currentTime || 0;
+          curEl.textContent = fmt(active.currentTime);
+          syncPositionState();
+        });
+      }
+
+      bindMediaEvents(audioEl);
+      bindMediaEvents(videoEl);
+
+      // Keep audio alive if iPadOS attempts to pause on screen lock
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && !userPaused && active && active.src) {
+          if (active.paused) {
+            active.play().catch(() => {});
+          }
+          if (audioCtx && voiceOn && audioCtx.state === "suspended") {
+            audioCtx.resume().catch(() => {});
+          }
+        }
+      });
 
       filePicker.addEventListener("change", (e) => {
         const files = Array.from(e.target.files || []);
@@ -1087,21 +1195,25 @@
           });
         });
         render();
-        if (wasEmpty || idx === -1) playAt(0);
+        if (wasEmpty || idx === -1) playAt(0, 0, false);
         filePicker.value = "";
       });
 
       playBtn.addEventListener("click", () => {
-        if (!media.src) { if (items.length) playAt(0); return; }
-        if (media.paused) {
-          if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
-          media.play().catch(() => {});
-        } else media.pause();
+        if (!active.src) { if (items.length) playAt(0); return; }
+        if (active.paused) {
+          userPaused = false;
+          if (audioCtx && voiceOn && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+          active.play().catch(() => {});
+        } else {
+          userPaused = true;
+          active.pause();
+        }
       });
       prevBtn.addEventListener("click", () => { if (items.length) playAt((idx - 1 + items.length) % items.length); });
       nextBtn.addEventListener("click", () => { if (items.length) playAt((idx + 1) % items.length); });
-      rewBtn.addEventListener("click", () => { if (media.src) media.currentTime = Math.max(0, media.currentTime - 15); });
-      fwdBtn.addEventListener("click", () => { if (media.src && Number.isFinite(media.duration)) media.currentTime = Math.min(media.duration, media.currentTime + 15); });
+      rewBtn.addEventListener("click", () => { if (active.src) { active.currentTime = Math.max(0, active.currentTime - 15); syncPositionState(); } });
+      fwdBtn.addEventListener("click", () => { if (active.src && Number.isFinite(active.duration)) { active.currentTime = Math.min(active.duration, active.currentTime + 15); syncPositionState(); } });
       voiceBtn.addEventListener("click", () => toggleVoice(!voiceOn));
       repeatBtn.addEventListener("click", () => {
         modeI = (modeI + 1) % modes.length;
@@ -1110,8 +1222,9 @@
       });
       speedBtn.addEventListener("click", () => {
         speedI = (speedI + 1) % speeds.length;
-        media.playbackRate = speeds[speedI];
+        active.playbackRate = speeds[speedI];
         speedTxt.textContent = `${speeds[speedI]}×`;
+        syncPositionState();
       });
       sleepBtn.addEventListener("click", () => { sleepBox.hidden = !sleepBox.hidden; });
       sleepBox.querySelectorAll("[data-min]").forEach((b) =>
@@ -1119,41 +1232,16 @@
       );
       sleepStart.addEventListener("click", () => startSleep(sleepInput.value));
       sleepStop.addEventListener("click", clearSleep);
-
-      media.addEventListener("play", () => {
-        playBtn.classList.add("is-playing"); screen.classList.add("playing");
-        if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
-      });
-      media.addEventListener("pause", () => {
-        playBtn.classList.remove("is-playing"); screen.classList.remove("playing");
-        if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
-      });
-      media.addEventListener("ended", () => {
-        const mode = modes[modeI].id;
-        if (mode === "one") { media.currentTime = 0; media.play().catch(() => {}); }
-        else if (idx + 1 < items.length) playAt(idx + 1);
-        else if (mode === "all" && items.length) playAt(0);
-      });
-      media.addEventListener("loadedmetadata", () => {
-        seekBar.max = media.duration || 100;
-        durEl.textContent = fmt(media.duration);
-        if (media.videoWidth > 0) showVideo(true);
-        syncPositionState();
-      });
-      media.addEventListener("timeupdate", () => {
-        if (!seekBar.matches(":active")) seekBar.value = media.currentTime || 0;
-        curEl.textContent = fmt(media.currentTime);
-        syncPositionState();
-      });
       seekBar.addEventListener("change", () => {
-        if (Number.isFinite(media.duration)) media.currentTime = Number(seekBar.value);
+        if (Number.isFinite(active.duration)) { active.currentTime = Number(seekBar.value); syncPositionState(); }
       });
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
     })();
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    });
-  }
   </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "sawtak-pages-v3";
+const CACHE_NAME = "sawtak-pages-v4";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./cover.jpg"];
 
 self.addEventListener("install", (e) => {
