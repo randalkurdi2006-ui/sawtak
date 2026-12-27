@@ -1,0 +1,20 @@
+{
+  "name": "صوتك",
+  "short_name": "صوتك",
+  "description": "مشغّل فيديو وصوت للآيباد يعمل بالخلفية وبدون نت مع تحكم من مركز التحكم، تكرار القائمة، ومؤقت نوم مخصّص.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0A0A0D",
+  "theme_color": "#0A0A0D",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

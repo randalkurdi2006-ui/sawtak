@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="صوتك" />
+  <meta name="theme-color" content="#0A0A0D" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>صوتك</title>
+  <style>
+    :root {
+      --bg: #0a0a0d;
+      --card: #131318;
+      --elevated: #1b1b22;
+      --hover: #24242e;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f5f4f0;
+      --muted: #98968f;
+      --accent: #e8ad57;
+      --accent-soft: rgba(232, 173, 87, 0.14);
+      --accent-dark: #161108;
+      --danger: #e26d66;
+      --radius-xl: 26px;
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Arabic", "Segoe UI", "IBM Plex Sans Arabic", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(232, 173, 87, 0.12), transparent 65%),
+        radial-gradient(circle at 90% 90%, rgba(255, 255, 255, 0.03), transparent 40%);
+    }
+    button, input, a, label { font-family: inherit; color: inherit; }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: max(20px, env(safe-area-inset-top)) 18px max(30px, env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(145deg, rgba(232, 173, 87, 0.22), rgba(232, 173, 87, 0.06));
+      border: 1px solid rgba(232, 173, 87, 0.32);
+      color: var(--accent);
+      display: grid; place-items: center;
+    }
+    .logo svg { width: 22px; height: 22px; }
+    .brand h1 { font-size: 1.35rem; font-weight: 700; line-height: 1.1; }
+    .brand p { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    .add-main-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      height: 44px; padding: 0 18px; border-radius: 999px;
+      background: linear-gradient(155deg, #f3c474, #e09d3d);
+      color: var(--accent-dark);
+      font-size: 0.88rem; font-weight: 700;
+      cursor: pointer; border: none;
+      box-shadow: 0 6px 18px rgba(232, 173, 87, 0.24);
+      transition: transform 0.12s ease;
+    }
+    .add-main-btn:active { transform: scale(0.95); }
+    .add-main-btn svg { width: 17px; height: 17px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(310px, 1.08fr) minmax(270px, 0.92fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+    }
+
+    .player { display: flex; flex-direction: column; gap: 18px; }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: linear-gradient(160deg, #1b1b24 0%, #0d0d11 100%);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+    }
+    .screen video {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: contain;
+      background: #000;
+      z-index: 2;
+    }
+    .screen video[hidden], .fallback[hidden] { display: none; }
+
+    .fallback {
+      display: grid; place-items: center;
+      width: 100%; height: 100%; gap: 10px;
+    }
+    .bars { display: flex; align-items: center; gap: 7px; height: 48px; }
+    .bars span {
+      width: 6px; border-radius: 99px;
+      background: linear-gradient(180deg, #f5cb80, #df9936);
+      opacity: 0.42; height: 16px;
+      transition: opacity 0.25s ease;
+    }
+    .bars span:nth-child(2) { height: 30px; }
+    .bars span:nth-child(3) { height: 44px; }
+    .bars span:nth-child(4) { height: 28px; }
+    .bars span:nth-child(5) { height: 16px; }
+    .screen.playing .bars span {
+      opacity: 1;
+      animation: bounce 1.05s ease-in-out infinite;
+    }
+    .screen.playing .bars span:nth-child(2) { animation-delay: 0.14s; }
+    .screen.playing .bars span:nth-child(3) { animation-delay: 0.28s; }
+    .screen.playing .bars span:nth-child(4) { animation-delay: 0.42s; }
+    .screen.playing .bars span:nth-child(5) { animation-delay: 0.56s; }
+    @keyframes bounce {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1); }
+    }
+
+    .badge {
+      position: absolute; top: 12px; right: 12px; z-index: 3;
+      padding: 5px 11px; border-radius: 999px;
+      background: rgba(10, 10, 13, 0.82);
+      border: 1px solid rgba(232, 173, 87, 0.35);
+      color: var(--accent);
+      font-size: 0.74rem; font-weight: 600;
+      backdrop-filter: blur(8px);
+    }
+
+    .meta h2 {
+      font-size: 1.12rem; font-weight: 700; line-height: 1.4;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .meta p { font-size: 0.84rem; color: var(--muted); margin-top: 3px; }
+
+    .progress { display: flex; flex-direction: column; gap: 7px; }
+    #seekBar {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 6px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      direction: ltr; outline: none; cursor: pointer;
+    }
+    #seekBar::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--text);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+    .times {
+      display: flex; justify-content: space-between;
+      font-size: 0.78rem; color: var(--muted);
+      direction: ltr; font-variant-numeric: tabular-nums;
+    }
+
+    /* Sleek Tactile Transport Controls */
+    .transport {
+      display: flex; align-items: center; justify-content: center;
+      gap: 14px; direction: ltr; padding: 2px 0;
+    }
+    .c-btn, .play-btn {
+      border: none; cursor: pointer; display: grid; place-items: center;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease, box-shadow 0.18s ease;
+    }
+    .c-btn:active { transform: scale(0.9); }
+    .play-btn:active { transform: scale(0.92); }
+
+    .c-btn {
+      width: 50px; height: 50px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text); position: relative;
+    }
+    .c-btn:hover { background: var(--elevated); border-color: var(--border-strong); }
+    .c-btn svg { width: 21px; height: 21px; display: block; }
+    .skip-num {
+      position: absolute; font-size: 0.58rem; font-weight: 800;
+      top: 50%; left: 50%; transform: translate(-50%, -44%);
+      pointer-events: none; line-height: 1;
+    }
+
+    .play-btn {
+      width: 76px; height: 76px; border-radius: 50%;
+      background: linear-gradient(155deg, #f5cb80 0%, #df9936 100%);
+      color: var(--accent-dark);
+      border: 1px solid rgba(255, 236, 198, 0.58);
+      box-shadow:
+        0 10px 28px rgba(232, 173, 87, 0.32),
+        0 2px 8px rgba(0, 0, 0, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.58);
+    }
+    .play-btn:hover {
+      background: linear-gradient(155deg, #f9d594 0%, #e9a748 100%);
+      box-shadow:
+        0 12px 32px rgba(232, 173, 87, 0.42),
+        0 2px 10px rgba(0, 0, 0, 0.48),
+        inset 0 1px 1px rgba(255, 255, 255, 0.65);
+    }
+    .play-btn svg { width: 31px; height: 31px; display: block; }
+    .play-btn svg[hidden] { display: none !important; }
+    .play-btn #playIcon { transform: translateX(2px); }
+
+    .tools {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .pill {
+      height: 44px; padding: 0 12px;
+      border-radius: var(--radius-md);
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      font-size: 0.84rem; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .pill:hover { background: var(--hover); }
+    .pill.on {
+      background: var(--accent-soft);
+      border-color: rgba(232, 173, 87, 0.38);
+      color: var(--accent);
+    }
+    .pill svg { width: 16px; height: 16px; }
+
+    /* Sleep panel */
+    .sleep-box {
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 14px; border-radius: var(--radius-lg);
+      background: var(--elevated); border: 1px solid var(--border-strong);
+    }
+    .sleep-box[hidden] { display: none; }
+    .sleep-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.85rem;
+    }
+    .sleep-timer-txt {
+      color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+    .preset {
+      padding: 7px 12px; border-radius: 999px;
+      background: var(--bg); border: 1px solid var(--border-strong);
+      font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .preset:hover { border-color: var(--accent); color: var(--accent); }
+    .sleep-row { display: flex; gap: 8px; align-items: center; }
+    .sleep-row input {
+      width: 82px; height: 38px; border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg); color: var(--text);
+      text-align: center; font-size: 0.92rem; outline: none;
+    }
+    .sleep-row input:focus { border-color: var(--accent); }
+    .sleep-row span { flex: 1; font-size: 0.78rem; color: var(--muted); }
+    .btn-start {
+      height: 38px; padding: 0 14px; border-radius: 10px; border: none;
+      background: var(--accent); color: var(--accent-dark);
+      font-size: 0.84rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-stop {
+      height: 38px; padding: 0 12px; border-radius: 10px;
+      border: 1px solid var(--border-strong); background: transparent;
+      color: var(--muted); font-size: 0.82rem; cursor: pointer;
+    }
+
+    /* Queue + External links */
+    .side { display: flex; flex-direction: column; gap: 16px; }
+    .head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .head h2 { font-size: 1rem; font-weight: 700; }
+    .count { font-size: 0.8rem; color: var(--muted); }
+
+    .list {
+      display: flex; flex-direction: column; gap: 8px;
+      max-height: 360px; overflow-y: auto;
+    }
+    .empty {
+      text-align: center; padding: 34px 16px;
+      color: var(--muted); font-size: 0.88rem; line-height: 1.7;
+    }
+    .empty strong { display: block; color: var(--text); font-size: 0.98rem; margin-bottom: 4px; }
+
+    .item {
+      display: flex; align-items: center; gap: 11px;
+      padding: 10px 12px; border-radius: var(--radius-md);
+      background: var(--elevated); border: 1px solid transparent;
+      cursor: pointer; transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .item:hover { background: var(--hover); }
+    .item.active {
+      background: rgba(232, 173, 87, 0.1);
+      border-color: rgba(232, 173, 87, 0.38);
+    }
+    .thumb {
+      width: 44px; height: 44px; border-radius: 11px;
+      background: var(--bg); color: var(--accent);
+      display: grid; place-items: center; flex-shrink: 0; font-size: 1.05rem;
+    }
+    .i-info { flex: 1; min-width: 0; }
+    .i-title {
+      font-size: 0.88rem; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .i-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .del {
+      width: 32px; height: 32px; border-radius: 9px; border: none;
+      background: transparent; color: var(--muted); cursor: pointer;
+      display: grid; place-items: center;
+    }
+    .del:hover { color: var(--danger); background: rgba(255, 255, 255, 0.06); }
+
+    .links-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ext-btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      height: 44px; padding: 0 12px; border-radius: var(--radius-md);
+      background: var(--elevated); border: 1px solid var(--border-strong);
+      font-size: 0.83rem; font-weight: 600; text-decoration: none;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .ext-btn:hover { background: var(--hover); border-color: rgba(232, 173, 87, 0.4); }
+    .ext-btn.gold {
+      background: var(--accent-soft);
+      border-color: rgba(232, 173, 87, 0.35);
+      color: var(--accent);
+    }
+
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M3 12v-1a9 9 0 0 1 18 0v1" />
+            <rect x="3" y="12" width="4" height="7" rx="2" />
+            <rect x="17" y="12" width="4" height="7" rx="2" />
+            <path d="M9 14v2M12 11.5v7M15 14v2" />
+          </svg>
+        </div>
+        <div>
+          <h1>صوتك</h1>
+          <p>شغّل فيديوهاتك وصوتياتك والشاشة طافية</p>
+        </div>
+      </div>
+
+      <label class="add-main-btn" for="filePicker">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        <span>أضف فيديوهات</span>
+      </label>
+      <input id="filePicker" type="file" accept="video/*,audio/*" multiple hidden />
+    </header>
+
+    <main class="grid">
+      <section class="card player">
+        <div class="screen" id="screen">
+          <video id="media" preload="metadata" playsinline webkit-playsinline hidden></video>
+          <div class="fallback" id="fallback">
+            <div class="bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <span class="badge" id="voiceBadge" hidden>تركيز الصوت</span>
+        </div>
+
+        <div class="meta">
+          <h2 id="title">اختر فيديو أو صوت من جهازك</h2>
+          <p id="subtitle">يدعم التشغيل بالخلفية وأزرار مركز التحكم</p>
+        </div>
+
+        <div class="progress">
+          <input id="seekBar" type="range" min="0" max="100" value="0" step="0.1" aria-label="التقديم والتأخير" />
+          <div class="times">
+            <span id="cur">0:00</span>
+            <span id="dur">0:00</span>
+          </div>
+        </div>
+
+        <div class="transport">
+          <button class="c-btn" id="prevBtn" type="button" aria-label="السابق">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6V6zm3.5 6l8.5 6V6l-8.5 6z"/></svg>
+          </button>
+          <button class="c-btn" id="rewBtn" type="button" aria-label="رجوع 15 ثانية">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span class="skip-num">15</span>
+          </button>
+          <button class="play-btn" id="playBtn" type="button" aria-label="تشغيل أو إيقاف">
+            <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6.5 4.8c0-1.1 1.2-1.8 2.1-1.2l11.2 7.2c.9.6.9 1.9 0 2.4L8.6 20.4c-.9.6-2.1-.1-2.1-1.2V4.8z"/>
+            </svg>
+            <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" hidden>
+              <rect x="6" y="4" width="4.5" height="16" rx="2.25"/>
+              <rect x="13.5" y="4" width="4.5" height="16" rx="2.25"/>
+            </svg>
+          </button>
+          <button class="c-btn" id="fwdBtn" type="button" aria-label="تقديم 15 ثانية">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span class="skip-num">15</span>
+          </button>
+          <button class="c-btn" id="nextBtn" type="button" aria-label="التالي">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2V6zM6 6v12l8.5-6L6 6z"/></svg>
+          </button>
+        </div>
+
+        <div class="tools">
+          <button class="pill" id="voiceBtn" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            <span>تركيز الصوت</span>
+          </button>
+          <button class="pill on" id="repeatBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            <span id="repeatTxt">تكرار الكل</span>
+          </button>
+          <button class="pill" id="speedBtn" type="button">
+            <span id="speedTxt">1×</span>
+          </button>
+          <button class="pill" id="sleepBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span id="sleepTxt">مؤقّت نوم</span>
+          </button>
+        </div>
+
+        <div class="sleep-box" id="sleepBox" hidden>
+          <div class="sleep-head">
+            <strong>متى احتمال تنام؟</strong>
+            <span class="sleep-timer-txt" id="sleepClock">غير مفعّل</span>
+          </div>
+          <div class="presets">
+            <button class="preset" type="button" data-min="15">15 د</button>
+            <button class="preset" type="button" data-min="30">30 د</button>
+            <button class="preset" type="button" data-min="45">45 د</button>
+            <button class="preset" type="button" data-min="60">60 د</button>
+            <button class="preset" type="button" data-min="90">90 د</button>
+          </div>
+          <div class="sleep-row">
+            <input id="sleepInput" type="number" min="1" max="480" inputmode="numeric" placeholder="25" />
+            <span>دقيقة قبل الإيقاف الهادئ</span>
+            <button class="btn-start" id="sleepStart" type="button">ابدأ</button>
+            <button class="btn-stop" id="sleepStop" type="button" hidden>إلغاء</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="side">
+        <div class="card">
+          <div class="head">
+            <h2>قائمة التشغيل</h2>
+            <span class="count" id="count">0 مقاطع</span>
+          </div>
+          <div class="list" id="list">
+            <div class="empty">
+              <strong>قائمتك فاضية</strong>
+              اضغط «أضف فيديوهات» فوق عشان تضيف مقاطع تنعاد ورا بعض.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="head" style="margin-bottom:10px;">
+            <h2>روابط مساعدة</h2>
+          </div>
+          <div class="links-row">
+            <a class="ext-btn gold" href="https://cobalt.tools" target="_blank" rel="noopener noreferrer">تنزيل فيديو ↗</a>
+            <a class="ext-btn" href="https://vocalremover.org" target="_blank" rel="noopener noreferrer">إزالة الموسيقى ↗</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const media = document.getElementById("media");
+      const screen = document.getElementById("screen");
+      const fallback = document.getElementById("fallback");
+      const voiceBadge = document.getElementById("voiceBadge");
+      const titleEl = document.getElementById("title");
+      const subEl = document.getElementById("subtitle");
+      const seekBar = document.getElementById("seekBar");
+      const curEl = document.getElementById("cur");
+      const durEl = document.getElementById("dur");
+      const playBtn = document.getElementById("playBtn");
+      const playIcon = document.getElementById("playIcon");
+      const pauseIcon = document.getElementById("pauseIcon");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const rewBtn = document.getElementById("rewBtn");
+      const fwdBtn = document.getElementById("fwdBtn");
+      const voiceBtn = document.getElementById("voiceBtn");
+      const repeatBtn = document.getElementById("repeatBtn");
+      const repeatTxt = document.getElementById("repeatTxt");
+      const speedBtn = document.getElementById("speedBtn");
+      const speedTxt = document.getElementById("speedTxt");
+      const sleepBtn = document.getElementById("sleepBtn");
+      const sleepTxt = document.getElementById("sleepTxt");
+      const sleepBox = document.getElementById("sleepBox");
+      const sleepClock = document.getElementById("sleepClock");
+      const sleepInput = document.getElementById("sleepInput");
+      const sleepStart = document.getElementById("sleepStart");
+      const sleepStop = document.getElementById("sleepStop");
+      const filePicker = document.getElementById("filePicker");
+      const listEl = document.getElementById("list");
+      const countEl = document.getElementById("count");
+
+      const speeds = [1, 1.25, 1.5, 2, 0.75];
+      const modes = [
+        { id: "all", label: "تكرار الكل" },
+        { id: "one", label: "تكرار المقطع" },
+        { id: "off", label: "بدون تكرار" },
+      ];
+
+      let items = [];
+      let idx = -1;
+      let speedI = 0;
+      let modeI = 0;
+      let sleepTick = null;
+      let sleepEnd = 0;
+      let savedVol = 1;
+      let ctx, srcNode, hp, lp, pk, voiceOn = false;
+
+      const fmt = (s) => {
+        if (!Number.isFinite(s) || s < 0) return "0:00";
+        const t = Math.floor(s), m = Math.floor(t / 60), r = t % 60;
+        return `${m}:${String(r).padStart(2, "0")}`;
+      };
+
+      const isVidFile = (f) =>
+        (f.type && f.type.startsWith("video/")) ||
+        /\.(mp4|mov|webm|m4v|mkv|avi)$/i.test(f.name || "");
+
+      const showVideo = (show) => {
+        media.hidden = !show;
+        fallback.hidden = show;
+      };
+
+      function toggleVoice(on) {
+        voiceOn = on;
+        voiceBtn.classList.toggle("on", on);
+        voiceBtn.setAttribute("aria-pressed", String(on));
+        voiceBadge.hidden = !on;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!ctx && on) {
+          ctx = new AC();
+          srcNode = ctx.createMediaElementSource(media);
+          hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 135;
+          lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3600;
+          pk = ctx.createBiquadFilter(); pk.type = "peaking"; pk.frequency.value = 1600; pk.Q.value = 1.1; pk.gain.value = 5.5;
+        }
+        if (!ctx || !srcNode) return;
+        try { srcNode.disconnect(); hp.disconnect(); lp.disconnect(); pk.disconnect(); } catch (_) {}
+        if (on) {
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          srcNode.connect(hp).connect(lp).connect(pk).connect(ctx.destination);
+        } else {
+          srcNode.connect(ctx.destination);
+        }
+      }
+
+      function syncMediaSession(it) {
+        if (!("mediaSession" in navigator) || !it) return;
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: it.title,
+          artist: it.sub,
+          album: "صوتك",
+        });
+        navigator.mediaSession.setActionHandler("play", () => media.play().catch(() => {}));
+        navigator.mediaSession.setActionHandler("pause", () => media.pause());
+        navigator.mediaSession.setActionHandler("seekbackward", () => { media.currentTime = Math.max(0, media.currentTime - 15); });
+        navigator.mediaSession.setActionHandler("seekforward", () => { media.currentTime = Math.min(media.duration || 0, media.currentTime + 15); });
+        navigator.mediaSession.setActionHandler("previoustrack", () => { if (items.length) playAt((idx - 1 + items.length) % items.length); });
+        navigator.mediaSession.setActionHandler("nexttrack", () => { if (items.length) playAt((idx + 1) % items.length); });
+      }
+
+      function render() {
+        countEl.textContent = `${items.length} ${items.length === 1 ? "مقطع" : "مقاطع"}`;
+        if (!items.length) {
+          listEl.innerHTML = `<div class="empty"><strong>قائمتك فاضية</strong>اضغط «أضف فيديوهات» فوق عشان تضيف مقاطع تنعاد ورا بعض.</div>`;
+          return;
+        }
+        listEl.innerHTML = items.map((it, i) => `
+          <div class="item ${i === idx ? "active" : ""}" data-i="${i}">
+            <div class="thumb">${it.isVideo ? "▶" : "♪"}</div>
+            <div class="i-info">
+              <div class="i-title">${it.title.replace(/</g, "&lt;")}</div>
+              <div class="i-sub">${it.sub}</div>
+            </div>
+            <button class="del" type="button" data-d="${i}" aria-label="حذف">✕</button>
+          </div>
+        `).join("");
+        listEl.querySelectorAll(".item").forEach((el) =>
+          el.addEventListener("click", () => playAt(Number(el.dataset.i)))
+        );
+        listEl.querySelectorAll("[data-d]").forEach((btn) =>
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const i = Number(btn.dataset.d);
+            URL.revokeObjectURL(items[i].url);
+            items.splice(i, 1);
+            if (i === idx) {
+              media.pause(); media.removeAttribute("src"); idx = -1;
+              showVideo(false);
+              titleEl.textContent = "اختر فيديو أو صوت من جهازك";
+              subEl.textContent = "يدعم التشغيل بالخلفية وأزرار مركز التحكم";
+              seekBar.value = 0; curEl.textContent = "0:00"; durEl.textContent = "0:00";
+            } else if (i < idx) idx--;
+            render();
+          })
+        );
+      }
+
+      function playAt(i) {
+        idx = i;
+        const it = items[i];
+        media.src = it.url;
+        media.playbackRate = speeds[speedI];
+        showVideo(it.isVideo);
+        titleEl.textContent = it.title;
+        subEl.textContent = it.sub;
+        syncMediaSession(it);
+        render();
+        media.play().catch(() => {});
+      }
+
+      function clearSleep() {
+        clearInterval(sleepTick);
+        sleepTick = null;
+        sleepEnd = 0;
+        media.volume = savedVol;
+        sleepTxt.textContent = "مؤقّت نوم";
+        sleepClock.textContent = "غير مفعّل";
+        sleepBtn.classList.remove("on");
+        sleepStop.hidden = true;
+      }
+
+      function startSleep(mins) {
+        const clean = Math.max(1, Math.min(480, Math.round(Number(mins) || 0)));
+        if (!clean) return;
+        clearSleep();
+        savedVol = media.volume || 1;
+        sleepEnd = Date.now() + clean * 60000;
+        sleepBtn.classList.add("on");
+        sleepStop.hidden = false;
+        const tick = () => {
+          const left = sleepEnd - Date.now();
+          if (left <= 0) {
+            media.pause();
+            clearSleep();
+            sleepClock.textContent = "تم الإيقاف";
+            return;
+          }
+          if (left <= 10000) media.volume = Math.max(0, (left / 10000) * savedVol);
+          const sec = Math.ceil(left / 1000);
+          sleepClock.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+          sleepTxt.textContent = `${Math.max(1, Math.ceil(sec / 60))} د`;
+        };
+        tick();
+        sleepTick = setInterval(tick, 500);
+      }
+
+      filePicker.addEventListener("change", (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        const wasEmpty = items.length === 0;
+        files.forEach((f) => {
+          const v = isVidFile(f);
+          items.push({
+            title: f.name.replace(/\.[^.]+$/, ""),
+            sub: v ? "فيديو" : "صوت",
+            url: URL.createObjectURL(f),
+            isVideo: v,
+          });
+        });
+        render();
+        if (wasEmpty || idx === -1) playAt(0);
+        filePicker.value = "";
+      });
+
+      playBtn.addEventListener("click", () => {
+        if (!media.src) { if (items.length) playAt(0); return; }
+        if (media.paused) {
+          if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+          media.play().catch(() => {});
+        } else media.pause();
+      });
+      prevBtn.addEventListener("click", () => { if (items.length) playAt((idx - 1 + items.length) % items.length); });
+      nextBtn.addEventListener("click", () => { if (items.length) playAt((idx + 1) % items.length); });
+      rewBtn.addEventListener("click", () => { if (media.src) media.currentTime = Math.max(0, media.currentTime - 15); });
+      fwdBtn.addEventListener("click", () => { if (media.src && Number.isFinite(media.duration)) media.currentTime = Math.min(media.duration, media.currentTime + 15); });
+      voiceBtn.addEventListener("click", () => toggleVoice(!voiceOn));
+      repeatBtn.addEventListener("click", () => {
+        modeI = (modeI + 1) % modes.length;
+        repeatTxt.textContent = modes[modeI].label;
+        repeatBtn.classList.toggle("on", modes[modeI].id !== "off");
+      });
+      speedBtn.addEventListener("click", () => {
+        speedI = (speedI + 1) % speeds.length;
+        media.playbackRate = speeds[speedI];
+        speedTxt.textContent = `${speeds[speedI]}×`;
+      });
+      sleepBtn.addEventListener("click", () => { sleepBox.hidden = !sleepBox.hidden; });
+      sleepBox.querySelectorAll("[data-min]").forEach((b) =>
+        b.addEventListener("click", () => startSleep(b.dataset.min))
+      );
+      sleepStart.addEventListener("click", () => startSleep(sleepInput.value));
+      sleepStop.addEventListener("click", clearSleep);
+
+      media.addEventListener("play", () => {
+        playIcon.hidden = true; pauseIcon.hidden = false; screen.classList.add("playing");
+        if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
+      });
+      media.addEventListener("pause", () => {
+        playIcon.hidden = false; pauseIcon.hidden = true; screen.classList.remove("playing");
+        if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
+      });
+      media.addEventListener("ended", () => {
+        const mode = modes[modeI].id;
+        if (mode === "one") { media.currentTime = 0; media.play().catch(() => {}); }
+        else if (idx + 1 < items.length) playAt(idx + 1);
+        else if (mode === "all" && items.length) playAt(0);
+      });
+      media.addEventListener("loadedmetadata", () => {
+        seekBar.max = media.duration || 100;
+        durEl.textContent = fmt(media.duration);
+        if (media.videoWidth > 0) showVideo(true);
+      });
+      media.addEventListener("timeupdate", () => {
+        if (!seekBar.matches(":active")) seekBar.value = media.currentTime || 0;
+        curEl.textContent = fmt(media.currentTime);
+      });
+      seekBar.addEventListener("change", () => {
+        if (Number.isFinite(media.duration)) media.currentTime = Number(seekBar.value);
+      });
+    })();
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+  </script>
+</body>
+</html>
