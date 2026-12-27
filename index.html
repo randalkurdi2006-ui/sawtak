@@ -212,25 +212,34 @@
     }
 
     .play-btn {
-      width: 76px; height: 76px; border-radius: 50%;
-      background: linear-gradient(155deg, #f5cb80 0%, #df9936 100%);
-      color: var(--accent-dark);
-      border: 1px solid rgba(255, 236, 198, 0.58);
+      width: 74px; height: 74px; border-radius: 50%;
+      background: #f5f4f0;
+      color: #0e0e11;
+      border: 1px solid rgba(255, 255, 255, 0.9);
       box-shadow:
-        0 10px 28px rgba(232, 173, 87, 0.32),
-        0 2px 8px rgba(0, 0, 0, 0.45),
-        inset 0 1px 1px rgba(255, 255, 255, 0.58);
+        0 10px 26px rgba(0, 0, 0, 0.48),
+        0 0 0 0 rgba(232, 173, 87, 0);
+      position: relative;
     }
     .play-btn:hover {
-      background: linear-gradient(155deg, #f9d594 0%, #e9a748 100%);
-      box-shadow:
-        0 12px 32px rgba(232, 173, 87, 0.42),
-        0 2px 10px rgba(0, 0, 0, 0.48),
-        inset 0 1px 1px rgba(255, 255, 255, 0.65);
+      background: #ffffff;
+      transform: scale(1.03);
     }
-    .play-btn svg { width: 31px; height: 31px; display: block; }
-    .play-btn svg[hidden] { display: none !important; }
-    .play-btn #playIcon { transform: translateX(2px); }
+    .play-btn.is-playing {
+      background: linear-gradient(155deg, #f5cb80 0%, #df9936 100%);
+      color: #161108;
+      border-color: rgba(255, 236, 198, 0.7);
+      box-shadow:
+        0 10px 28px rgba(232, 173, 87, 0.35),
+        0 0 0 6px rgba(232, 173, 87, 0.14);
+    }
+    .play-btn svg {
+      width: 30px; height: 30px; display: block;
+    }
+    .play-btn .icon-pause { display: none; }
+    .play-btn.is-playing .icon-play { display: none; }
+    .play-btn.is-playing .icon-pause { display: block; }
+    .play-btn .icon-play { margin-left: 3px; }
 
     .tools {
       display: grid;
@@ -426,12 +435,12 @@
             <span class="skip-num">15</span>
           </button>
           <button class="play-btn" id="playBtn" type="button" aria-label="تشغيل أو إيقاف">
-            <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M6.5 4.8c0-1.1 1.2-1.8 2.1-1.2l11.2 7.2c.9.6.9 1.9 0 2.4L8.6 20.4c-.9.6-2.1-.1-2.1-1.2V4.8z"/>
+            <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M7.5 5.2v13.6a1 1 0 0 0 1.52.85l10.6-6.8a1 1 0 0 0 0-1.7L9.02 4.35A1 1 0 0 0 7.5 5.2Z"/>
             </svg>
-            <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" hidden>
-              <rect x="6" y="4" width="4.5" height="16" rx="2.25"/>
-              <rect x="13.5" y="4" width="4.5" height="16" rx="2.25"/>
+            <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6.5" y="4.5" width="4" height="15" rx="2"/>
+              <rect x="13.5" y="4.5" width="4" height="15" rx="2"/>
             </svg>
           </button>
           <button class="c-btn" id="fwdBtn" type="button" aria-label="تقديم 15 ثانية">
@@ -498,12 +507,9 @@
 
         <div class="card">
           <div class="head" style="margin-bottom:10px;">
-            <h2>روابط مساعدة</h2>
+            <h2>إزالة الموسيقى</h2>
           </div>
-          <div class="links-row">
-            <a class="ext-btn gold" href="https://cobalt.tools" target="_blank" rel="noopener noreferrer">تنزيل فيديو ↗</a>
-            <a class="ext-btn" href="https://vocalremover.org" target="_blank" rel="noopener noreferrer">إزالة الموسيقى ↗</a>
-          </div>
+          <a class="ext-btn gold" style="width:100%;" href="https://vocalremover.org" target="_blank" rel="noopener noreferrer">فصل الكلام عن الموسيقى (Vocal Remover) ↗</a>
         </div>
       </section>
     </main>
@@ -747,11 +753,11 @@
       sleepStop.addEventListener("click", clearSleep);
 
       media.addEventListener("play", () => {
-        playIcon.hidden = true; pauseIcon.hidden = false; screen.classList.add("playing");
+        playBtn.classList.add("is-playing"); screen.classList.add("playing");
         if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
       });
       media.addEventListener("pause", () => {
-        playIcon.hidden = false; pauseIcon.hidden = true; screen.classList.remove("playing");
+        playBtn.classList.remove("is-playing"); screen.classList.remove("playing");
         if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
       });
       media.addEventListener("ended", () => {
