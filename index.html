@@ -655,9 +655,17 @@
           <button class="pill" id="speedBtn" type="button">
             <span id="speedTxt">1×</span>
           </button>
-          <button class="pill" id="sleepBtn" type="button" style="grid-column: span 2;">
+          <button class="pill" id="sleepBtn" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             <span id="sleepTxt">مؤقّت نوم</span>
+          </button>
+          <button class="pill" id="lockBtn" type="button" title="قفل اللمس لمنع الضغط بالغلط">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>قفل اللمس</span>
+          </button>
+          <button class="pill" id="batteryBtn" type="button" aria-pressed="false" style="grid-column: span 3;" title="تقليل الرسوميات والإضاءة وتحويل الفيديو لصوت فقط">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="6" width="18" height="12" rx="2" ry="2"/><line x1="23" y1="13" x2="23" y2="11"/><path d="M11 9l-2 3h4l-2 3"/></svg>
+            <span id="batteryTxt">وضع توفير البطارية</span>
           </button>
         </div>
 
@@ -667,6 +675,7 @@
             <span class="sleep-timer-txt" id="sleepClock">غير مفعّل</span>
           </div>
           <div class="presets">
+            <button class="preset last-used" id="lastSleepPreset" type="button" hidden>آخر مدة</button>
             <button class="preset" type="button" data-min="15">15 د</button>
             <button class="preset" type="button" data-min="30">30 د</button>
             <button class="preset" type="button" data-min="45">45 د</button>
@@ -767,6 +776,19 @@
       <button class="night-btn" id="nightCloseBtn" type="button">خروج</button>
     </div>
     <div class="night-exit">اضغط بأي مكان فارغ للرجوع</div>
+  </div>
+
+  <!-- Touch Lock Overlay (hold 1s to unlock) -->
+  <div class="lock-overlay" id="lockOverlay" hidden>
+    <button class="lock-ring-btn" id="unlockHoldBtn" type="button" aria-label="اضغط مطولاً لفك القفل">
+      <span class="hold-fill" aria-hidden="true"></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+    </button>
+    <div class="lock-title">اللمس مقفول</div>
+    <div class="lock-hint">اضغط مطوّلاً على القفل ثانية وحدة لفكّه</div>
   </div>
 
   <script>
@@ -1518,11 +1540,96 @@
         speedTxt.textContent = `${speeds[speedI]}×`;
         syncPositionState();
       });
-      sleepBtn.addEventListener("click", () => { sleepBox.hidden = !sleepBox.hidden; });
+      // Remember last sleep timer duration
+      const SLEEP_KEY = "samar_last_sleep_v1";
+      const lastSleepPreset = document.getElementById("lastSleepPreset");
+      function refreshLastSleepUI() {
+        const savedMin = Number(localStorage.getItem(SLEEP_KEY) || 0);
+        if (savedMin > 0) {
+          lastSleepPreset.textContent = `آخر مدة: ${savedMin} د`;
+          lastSleepPreset.dataset.min = String(savedMin);
+          lastSleepPreset.hidden = false;
+          if (!sleepInput.value) sleepInput.value = String(savedMin);
+        } else {
+          lastSleepPreset.hidden = true;
+        }
+      }
+      refreshLastSleepUI();
+
+      // Touch Lock (long-press 0.95s to unlock)
+      const lockBtn = document.getElementById("lockBtn");
+      const lockOverlay = document.getElementById("lockOverlay");
+      const unlockHoldBtn = document.getElementById("unlockHoldBtn");
+      let holdTimer = null;
+
+      lockBtn.addEventListener("click", () => {
+        lockOverlay.hidden = false;
+      });
+      const cancelHold = () => {
+        clearTimeout(holdTimer);
+        holdTimer = null;
+        unlockHoldBtn.classList.remove("holding");
+      };
+      const startHold = (e) => {
+        e.preventDefault();
+        cancelHold();
+        unlockHoldBtn.classList.add("holding");
+        holdTimer = setTimeout(() => {
+          lockOverlay.hidden = true;
+          unlockHoldBtn.classList.remove("holding");
+          if (navigator.vibrate) try { navigator.vibrate(25); } catch (_) {}
+        }, 950);
+      };
+      unlockHoldBtn.addEventListener("pointerdown", startHold);
+      unlockHoldBtn.addEventListener("pointerup", cancelHold);
+      unlockHoldBtn.addEventListener("pointerleave", cancelHold);
+      unlockHoldBtn.addEventListener("pointercancel", cancelHold);
+
+      // Battery Saver Mode
+      const BAT_KEY = "samar_battery_saver_v1";
+      const batteryBtn = document.getElementById("batteryBtn");
+      const batteryTxt = document.getElementById("batteryTxt");
+      let batterySaver = localStorage.getItem(BAT_KEY) === "1";
+
+      function applyBatterySaver(on, autoSwitchAudio = false) {
+        batterySaver = on;
+        document.body.classList.toggle("battery-saver", on);
+        batteryBtn.classList.toggle("battery-on", on);
+        batteryBtn.classList.toggle("on", on);
+        batteryBtn.setAttribute("aria-pressed", String(on));
+        batteryTxt.textContent = on ? "وضع توفير البطارية: شغّال" : "وضع توفير البطارية";
+        try { localStorage.setItem(BAT_KEY, on ? "1" : "0"); } catch (_) {}
+        if (on && autoSwitchAudio && idx >= 0 && items[idx] && items[idx].isVideo && !audioOnlyMode) {
+          captureVideoThumb(items[idx], true);
+          playAt(idx, active.currentTime || 0, true);
+        }
+      }
+      applyBatterySaver(batterySaver, false);
+      batteryBtn.addEventListener("click", () => applyBatterySaver(!batterySaver, true));
+
+      sleepBtn.addEventListener("click", () => { sleepBox.hidden = !sleepBox.hidden; if (!sleepBox.hidden) refreshLastSleepUI(); });
       sleepBox.querySelectorAll("[data-min]").forEach((b) =>
-        b.addEventListener("click", () => startSleep(b.dataset.min))
+        b.addEventListener("click", () => {
+          const mins = Number(b.dataset.min);
+          if (mins > 0) {
+            try { localStorage.setItem(SLEEP_KEY, String(mins)); } catch (_) {}
+            refreshLastSleepUI();
+            startSleep(mins);
+          }
+        })
       );
-      sleepStart.addEventListener("click", () => startSleep(sleepInput.value));
+      lastSleepPreset.addEventListener("click", () => {
+        const mins = Number(lastSleepPreset.dataset.min || 0);
+        if (mins > 0) startSleep(mins);
+      });
+      sleepStart.addEventListener("click", () => {
+        const mins = Math.max(1, Math.min(480, Math.round(Number(sleepInput.value) || 0)));
+        if (mins > 0) {
+          try { localStorage.setItem(SLEEP_KEY, String(mins)); } catch (_) {}
+          refreshLastSleepUI();
+          startSleep(mins);
+        }
+      });
       sleepStop.addEventListener("click", clearSleep);
       seekBar.addEventListener("change", () => {
         if (Number.isFinite(active.duration)) { active.currentTime = Number(seekBar.value); syncPositionState(); }

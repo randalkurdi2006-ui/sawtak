@@ -1,4 +1,4 @@
-const CACHE_NAME = "samar-pages-v7";
+const CACHE_NAME = "samar-pages-v8";
 const ASSETS = [
   "./",
   "./index.html",
