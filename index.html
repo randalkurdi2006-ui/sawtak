@@ -594,6 +594,11 @@
           </button>
         </div>
 
+        <div class="resume-bar" id="resumeBar" hidden>
+          <span id="resumeTxt">تم الاستكمال من 0:00</span>
+          <button class="resume-restart" id="resumeRestartBtn" type="button">من البداية</button>
+        </div>
+
         <div class="bookmarks-bar" id="bookmarksBar" hidden></div>
 
         <div class="progress">
@@ -1145,7 +1150,7 @@
         }
         listEl.innerHTML = items.map((it, i) => {
           const saved = positions[it.key];
-          const resumeTxt = saved && saved > 8 ? ` • عند ${fmt(saved)}` : "";
+          const resumeTxt = saved && saved >= 2 ? ` • محفوظ عند ${fmt(saved)}` : "";
           return `
             <div class="item ${i === idx ? "active" : ""}" data-i="${i}">
               <div class="thumb">${it.isVideo ? "▶" : "♪"}</div>
@@ -1165,7 +1170,7 @@
           el.addEventListener("click", () => {
             const i = Number(el.dataset.i);
             const saved = positions[items[i].key] || 0;
-            playAt(i, saved > 8 ? saved : 0);
+            playAt(i, saved >= 2 ? saved : 0);
           })
         );
         listEl.querySelectorAll("[data-up]").forEach((b) =>
@@ -1236,6 +1241,32 @@
         playAt((idx - 1 + items.length) % items.length, 0);
       }
 
+      const resumeBar = document.getElementById("resumeBar");
+      const resumeTxt = document.getElementById("resumeTxt");
+      const resumeRestartBtn = document.getElementById("resumeRestartBtn");
+
+      function saveCurrentPosition() {
+        if (idx < 0 || !items[idx] || !active || !active.src) return;
+        const sec = Math.floor(active.currentTime || 0);
+        if (sec >= 2) {
+          positions[items[idx].key] = sec;
+          saveJson(POS_KEY, positions);
+        }
+      }
+
+      resumeRestartBtn.addEventListener("click", () => {
+        if (active && active.src) {
+          active.currentTime = 0;
+          if (idx >= 0 && items[idx]) {
+            delete positions[items[idx].key];
+            saveJson(POS_KEY, positions);
+          }
+          resumeBar.hidden = true;
+          syncPositionState();
+          render();
+        }
+      });
+
       function playAt(i, startTime = 0, forceAudio = null) {
         idx = i;
         const it = items[i];
@@ -1259,6 +1290,13 @@
         syncMediaSession(it);
         render();
         renderBookmarks();
+
+        if (startTime >= 2 && forceAudio === null) {
+          resumeTxt.textContent = `تم الاستكمال من آخر ثانية (${fmt(startTime)})`;
+          resumeBar.hidden = false;
+        } else {
+          resumeBar.hidden = true;
+        }
 
         const beginPlay = () => {
           if (startTime > 0 && Number.isFinite(active.duration)) {
@@ -1299,6 +1337,7 @@
         const tick = () => {
           const left = sleepEnd - Date.now();
           if (left <= 0) {
+            saveCurrentPosition();
             userPaused = true;
             active.pause();
             stopAmbient();
@@ -1329,6 +1368,7 @@
         });
         el.addEventListener("pause", () => {
           if (el !== active) return;
+          saveCurrentPosition();
           playBtn.classList.remove("is-playing");
           screen.classList.remove("playing");
           if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
@@ -1339,6 +1379,7 @@
             delete positions[items[idx].key];
             saveJson(POS_KEY, positions);
           }
+          resumeBar.hidden = true;
           const mode = modes[modeI].id;
           if (mode === "one") { active.currentTime = 0; active.play().catch(() => {}); }
           else if (shuffleOn && items.length > 1) playNext();
@@ -1356,24 +1397,28 @@
           if (!seekBar.matches(":active")) seekBar.value = active.currentTime || 0;
           curEl.textContent = fmt(active.currentTime);
           syncPositionState();
-          // Persist playback position every 3 seconds
+          // Persist playback position every 1 second
           const now = Date.now();
-          if (idx >= 0 && items[idx] && now - lastSaveAt > 3000) {
+          if (idx >= 0 && items[idx] && now - lastSaveAt > 1000) {
             lastSaveAt = now;
-            positions[items[idx].key] = Math.floor(active.currentTime || 0);
-            saveJson(POS_KEY, positions);
+            saveCurrentPosition();
           }
         });
       }
       bindMediaEvents(audioEl);
       bindMediaEvents(videoEl);
 
+      window.addEventListener("pagehide", saveCurrentPosition);
+      window.addEventListener("beforeunload", saveCurrentPosition);
       document.addEventListener("visibilitychange", () => {
-        if (document.hidden && !userPaused && active && active.src && active.paused) {
-          active.play().catch(() => {});
-        }
-        if (document.hidden && audioCtx && voiceOn && audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
+        if (document.hidden) {
+          saveCurrentPosition();
+          if (!userPaused && active && active.src && active.paused) {
+            active.play().catch(() => {});
+          }
+          if (audioCtx && voiceOn && audioCtx.state === "suspended") {
+            audioCtx.resume().catch(() => {});
+          }
         }
       });
 
@@ -1394,7 +1439,7 @@
         render();
         if (wasEmpty || idx === -1) {
           const saved = positions[items[0].key] || 0;
-          playAt(0, saved > 8 ? saved : 0, false);
+          playAt(0, saved >= 2 ? saved : 0, false);
         }
         filePicker.value = "";
       });
