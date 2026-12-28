@@ -5,30 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="صوتك" />
-  <meta name="theme-color" content="#0A0A0D" />
+  <meta name="apple-mobile-web-app-title" content="سَمر" />
+  <meta name="theme-color" content="#09090B" />
+  <meta name="description" content="سَمر — مشغّل ليلي أنيق للفيديو والصوت على الآيباد يعمل بالخلفية وبدون نت، مع ساعة ليلية فخمة وأصوات مريحة للنوم." />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
-  <title>صوتك</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <title>سَمر</title>
   <style>
     :root {
-      --bg: #0a0a0d;
-      --card: #131318;
-      --elevated: #1b1b22;
-      --hover: #24242e;
-      --border: rgba(255, 255, 255, 0.08);
+      --bg: #09090b;
+      --card: #121216;
+      --elevated: #19191f;
+      --hover: #22222a;
+      --border: rgba(255, 255, 255, 0.075);
       --border-strong: rgba(255, 255, 255, 0.14);
       --text: #f5f4f0;
-      --muted: #98968f;
-      --accent: #e8ad57;
-      --accent-soft: rgba(232, 173, 87, 0.14);
-      --accent-dark: #161108;
+      --muted: #96948c;
+      --accent: #e8b05c;
+      --accent-soft: rgba(232, 176, 92, 0.13);
+      --accent-dark: #151008;
       --danger: #e26d66;
       --radius-xl: 26px;
       --radius-lg: 18px;
       --radius-md: 13px;
-      --font: -apple-system, BlinkMacSystemFont, "SF Pro Arabic", "Segoe UI", "IBM Plex Sans Arabic", sans-serif;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Arabic", "SF Pro Display", "Segoe UI", "IBM Plex Sans Arabic", sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -42,52 +44,85 @@
     }
     body {
       background-image:
-        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(232, 173, 87, 0.12), transparent 65%),
-        radial-gradient(circle at 90% 90%, rgba(255, 255, 255, 0.03), transparent 40%);
+        radial-gradient(ellipse 75% 42% at 50% -10%, rgba(232, 176, 92, 0.11), transparent 64%),
+        radial-gradient(circle at 88% 92%, rgba(255, 255, 255, 0.025), transparent 38%);
     }
     button, input, a, label { font-family: inherit; color: inherit; }
 
     .wrap {
-      max-width: 980px;
+      max-width: 1040px;
       margin: 0 auto;
-      padding: max(20px, env(safe-area-inset-top)) 18px max(30px, env(safe-area-inset-bottom));
+      padding: max(18px, env(safe-area-inset-top)) 18px max(34px, env(safe-area-inset-bottom));
     }
 
+    /* Clean minimalist topbar with integrated luxury clock pill */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .logo {
-      width: 44px; height: 44px; border-radius: 14px;
-      background: linear-gradient(145deg, rgba(232, 173, 87, 0.22), rgba(232, 173, 87, 0.06));
-      border: 1px solid rgba(232, 173, 87, 0.32);
-      color: var(--accent);
-      display: grid; place-items: center;
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 13px;
+      object-fit: cover;
+      border: 1px solid rgba(232, 176, 92, 0.28);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
     }
-    .logo svg { width: 22px; height: 22px; }
-    .brand h1 { font-size: 1.35rem; font-weight: 700; line-height: 1.1; }
-    .brand p { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .brand h1 { font-size: 1.4rem; font-weight: 700; line-height: 1.08; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    .top-actions {
+      display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+    }
+
+    /* Whisper-calm integrated clock pill */
+    .clock-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      height: 44px; padding: 0 14px 0 12px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .clock-pill:hover { border-color: rgba(232, 176, 92, 0.42); background: var(--elevated); }
+    .clock-pill-time {
+      direction: ltr;
+      font-size: 0.96rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .clock-pill-sep {
+      width: 1px; height: 14px;
+      background: var(--border-strong);
+    }
+    .clock-pill-mode {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.76rem; font-weight: 600; color: var(--accent);
+    }
+    .clock-pill-mode svg { width: 14px; height: 14px; }
 
     .add-main-btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      height: 44px; padding: 0 18px; border-radius: 999px;
-      background: linear-gradient(155deg, #f3c474, #e09d3d);
+      display: inline-flex; align-items: center; gap: 7px;
+      height: 44px; padding: 0 17px; border-radius: 999px;
+      background: linear-gradient(155deg, #f5cb80, #df9c3b);
       color: var(--accent-dark);
-      font-size: 0.88rem; font-weight: 700;
+      font-size: 0.87rem; font-weight: 700;
       cursor: pointer; border: none;
-      box-shadow: 0 6px 18px rgba(232, 173, 87, 0.24);
+      box-shadow: 0 6px 18px rgba(232, 176, 92, 0.24);
       transition: transform 0.12s ease;
     }
     .add-main-btn:active { transform: scale(0.95); }
-    .add-main-btn svg { width: 17px; height: 17px; }
+    .add-main-btn svg { width: 16px; height: 16px; }
 
     .grid {
       display: grid;
-      grid-template-columns: minmax(310px, 1.08fr) minmax(270px, 0.92fr);
+      grid-template-columns: minmax(320px, 1.12fr) minmax(280px, 0.88fr);
       gap: 18px;
       align-items: start;
     }
@@ -97,10 +132,10 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-xl);
       padding: 20px;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.36);
     }
 
-    .player { display: flex; flex-direction: column; gap: 18px; }
+    .player { display: flex; flex-direction: column; gap: 16px; }
 
     .screen {
       position: relative;
@@ -108,7 +143,7 @@
       aspect-ratio: 16 / 9;
       border-radius: var(--radius-lg);
       overflow: hidden;
-      background: linear-gradient(160deg, #1b1b24 0%, #0d0d11 100%);
+      background: #0b0b0e;
       border: 1px solid var(--border);
       display: grid;
       place-items: center;
@@ -120,63 +155,35 @@
       background: #000;
       z-index: 2;
     }
-    .screen video[hidden], .fallback[hidden], .fs-btn[hidden] { display: none; }
-    .fs-btn {
-      position: absolute;
-      bottom: 12px;
-      left: 12px;
-      z-index: 4;
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(10, 10, 13, 0.72);
-      backdrop-filter: blur(8px);
-      color: var(--text);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-    .fs-btn:hover {
-      background: rgba(10, 10, 13, 0.9);
-      border-color: rgba(232, 173, 87, 0.55);
-      color: var(--accent);
-    }
-    .fs-btn:active { transform: scale(0.92); }
-    .fs-btn svg { width: 19px; height: 19px; }
+    .screen video[hidden], .fallback[hidden], .fs-btn[hidden], .audio-only-btn[hidden] { display: none !important; }
 
     .fallback {
       position: relative;
       display: grid; place-items: center;
       width: 100%; height: 100%;
-      background: #0d0d11 url("./cover.jpg") center / cover no-repeat;
+      background: #0b0b0e url("./cover.jpg") center / cover no-repeat;
     }
     .fallback::after {
       content: "";
       position: absolute; inset: 0;
-      background: linear-gradient(180deg, rgba(10, 10, 13, 0.25) 0%, rgba(10, 10, 13, 0.52) 60%, rgba(10, 10, 13, 0.85) 100%);
+      background: linear-gradient(180deg, rgba(9, 9, 11, 0.2) 0%, rgba(9, 9, 11, 0.45) 58%, rgba(9, 9, 11, 0.86) 100%);
       pointer-events: none;
     }
     .bars {
       position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
-      z-index: 2; display: flex; align-items: flex-end; gap: 6px; height: 34px;
+      z-index: 2; display: flex; align-items: flex-end; gap: 5px; height: 28px;
     }
     .bars span {
-      width: 5px; border-radius: 99px;
-      background: linear-gradient(180deg, #f5cb80, #df9936);
-      opacity: 0.55; height: 12px;
-      box-shadow: 0 0 12px rgba(232, 173, 87, 0.35);
-      transition: opacity 0.25s ease;
+      width: 4px; border-radius: 99px;
+      background: linear-gradient(180deg, #f5cb80, #df9c3b);
+      opacity: 0.5; height: 10px;
+      box-shadow: 0 0 10px rgba(232, 176, 92, 0.35);
     }
-    .bars span:nth-child(2) { height: 22px; }
-    .bars span:nth-child(3) { height: 32px; }
-    .bars span:nth-child(4) { height: 20px; }
-    .bars span:nth-child(5) { height: 12px; }
-    .screen.playing .bars span {
-      opacity: 1;
-      animation: bounce 1.05s ease-in-out infinite;
-    }
+    .bars span:nth-child(2) { height: 18px; }
+    .bars span:nth-child(3) { height: 26px; }
+    .bars span:nth-child(4) { height: 16px; }
+    .bars span:nth-child(5) { height: 10px; }
+    .screen.playing .bars span { opacity: 1; animation: bounce 1.05s ease-in-out infinite; }
     .screen.playing .bars span:nth-child(2) { animation-delay: 0.14s; }
     .screen.playing .bars span:nth-child(3) { animation-delay: 0.28s; }
     .screen.playing .bars span:nth-child(4) { animation-delay: 0.42s; }
@@ -186,213 +193,95 @@
       50% { transform: scaleY(1); }
     }
 
-    /* Sleek Legendary Live Clock */
-    .clock-card {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 16px 20px;
-      margin-bottom: 18px;
-      border-radius: var(--radius-xl);
-      background: linear-gradient(135deg, #16161d 0%, #101015 100%);
-      border: 1px solid rgba(232, 173, 87, 0.18);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      cursor: pointer;
-      transition: border-color 0.2s ease, transform 0.14s ease;
-    }
-    .clock-card:hover { border-color: rgba(232, 173, 87, 0.42); }
-    .clock-card:active { transform: scale(0.99); }
-    .clock-left { display: flex; flex-direction: column; gap: 3px; }
-    .clock-time {
-      direction: ltr;
-      text-align: right;
-      font-size: clamp(2rem, 4.8vw, 2.9rem);
-      font-weight: 700;
-      line-height: 1;
-      letter-spacing: -0.03em;
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
-      text-shadow: 0 0 28px rgba(232, 173, 87, 0.22);
-    }
-    .clock-time .colon {
-      color: var(--accent);
-      animation: blinkColon 1s steps(1) infinite;
-    }
-    .clock-time .secs {
-      font-size: 0.42em;
-      color: var(--muted);
-      font-weight: 500;
-      margin-left: 5px;
-    }
-    .clock-time .ampm {
-      font-size: 0.36em;
-      color: var(--accent);
-      font-weight: 600;
-      margin-right: 6px;
-      vertical-align: middle;
-    }
-    @keyframes blinkColon {
-      0%, 50% { opacity: 1; }
-      51%, 100% { opacity: 0.3; }
-    }
-    .clock-date {
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-    .clock-actions {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
-    }
-    .night-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 13px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(232, 173, 87, 0.32);
-      color: var(--accent);
-      font-size: 0.78rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-    .bt-hint {
-      font-size: 0.74rem;
-      color: var(--muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    /* Full-screen OLED Nightstand Clock Overlay */
-    .night-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      background: #000000;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      padding: 28px;
-      text-align: center;
-      user-select: none;
-    }
-    .night-overlay[hidden] { display: none; }
-    .night-time {
-      direction: ltr;
-      font-size: clamp(4.2rem, 18vw, 10rem);
-      font-weight: 700;
-      line-height: 1;
-      letter-spacing: -0.04em;
-      font-variant-numeric: tabular-nums;
-      color: rgba(232, 173, 87, 0.92);
-      text-shadow: 0 0 48px rgba(232, 173, 87, 0.25);
-    }
-    .night-time .colon { animation: blinkColon 1s steps(1) infinite; }
-    .night-date {
-      font-size: 1.05rem;
-      color: rgba(245, 244, 240, 0.55);
-    }
-    .night-track {
-      margin-top: 8px;
-      font-size: 0.95rem;
-      color: rgba(245, 244, 240, 0.65);
-      max-width: 520px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .night-controls {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-top: 10px;
-    }
-    .night-btn {
-      height: 46px;
-      padding: 0 22px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.06);
-      color: rgba(245, 244, 240, 0.88);
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .night-exit-hint {
-      position: absolute;
-      bottom: max(22px, env(safe-area-inset-bottom));
-      font-size: 0.78rem;
-      color: rgba(245, 244, 240, 0.35);
-    }
-
-    /* Bluetooth card info */
-    .bt-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      background: var(--elevated);
-      border: 1px solid var(--border);
-    }
-    .bt-icon {
-      width: 38px; height: 38px; border-radius: 12px;
-      background: rgba(94, 168, 255, 0.14);
-      border: 1px solid rgba(94, 168, 255, 0.28);
-      color: #6ab4ff;
-      display: grid; place-items: center; flex-shrink: 0;
-    }
-    .bt-icon svg { width: 19px; height: 19px; }
-    .bt-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .bt-copy strong { font-size: 0.86rem; }
-    .bt-copy span { font-size: 0.76rem; color: var(--muted); line-height: 1.45; }
-
     .badge {
       position: absolute; top: 12px; right: 12px; z-index: 3;
       padding: 5px 11px; border-radius: 999px;
-      background: rgba(10, 10, 13, 0.82);
-      border: 1px solid rgba(232, 173, 87, 0.35);
+      background: rgba(9, 9, 11, 0.8);
+      border: 1px solid rgba(232, 176, 92, 0.35);
       color: var(--accent);
-      font-size: 0.74rem; font-weight: 600;
+      font-size: 0.72rem; font-weight: 600;
       backdrop-filter: blur(8px);
     }
 
+    .fs-btn {
+      position: absolute; bottom: 12px; left: 12px; z-index: 4;
+      width: 38px; height: 38px; border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(9, 9, 11, 0.72);
+      backdrop-filter: blur(8px);
+      color: var(--text);
+      display: grid; place-items: center;
+      cursor: pointer;
+    }
+    .fs-btn:hover { background: rgba(9, 9, 11, 0.92); color: var(--accent); border-color: rgba(232, 176, 92, 0.5); }
+    .fs-btn svg { width: 18px; height: 18px; }
+    .audio-only-btn {
+      left: auto; right: 12px; width: auto; padding: 0 12px; gap: 6px;
+      display: inline-flex; align-items: center; font-size: 0.74rem; font-weight: 700;
+    }
+    .audio-only-btn.on {
+      background: rgba(232, 176, 92, 0.22);
+      border-color: rgba(232, 176, 92, 0.65);
+      color: var(--accent);
+    }
+
+    .meta-row {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    }
+    .meta { min-width: 0; flex: 1; }
     .meta h2 {
-      font-size: 1.12rem; font-weight: 700; line-height: 1.4;
+      font-size: 1.1rem; font-weight: 700; line-height: 1.38;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .meta p { font-size: 0.84rem; color: var(--muted); margin-top: 3px; }
+    .meta p { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+    .bm-save-btn {
+      flex-shrink: 0;
+      display: inline-flex; align-items: center; gap: 5px;
+      height: 34px; padding: 0 11px; border-radius: 999px;
+      background: var(--elevated); border: 1px solid var(--border-strong);
+      font-size: 0.76rem; font-weight: 600; color: var(--muted);
+      cursor: pointer;
+    }
+    .bm-save-btn:hover { color: var(--accent); border-color: rgba(232, 176, 92, 0.45); }
+    .bm-save-btn svg { width: 14px; height: 14px; }
+
+    .bookmarks-bar {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .bookmarks-bar[hidden] { display: none; }
+    .bm-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px;
+      background: var(--accent-soft); border: 1px solid rgba(232, 176, 92, 0.28);
+      color: var(--accent); font-size: 0.74rem; font-weight: 600;
+      cursor: pointer; font-variant-numeric: tabular-nums;
+    }
+    .bm-chip .bm-x { color: var(--muted); font-weight: 700; padding-right: 2px; }
+    .bm-chip .bm-x:hover { color: var(--danger); }
 
     .progress { display: flex; flex-direction: column; gap: 7px; }
-    #seekBar {
+    #seekBar, .amb-vol {
       -webkit-appearance: none; appearance: none;
-      width: 100%; height: 6px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
+      width: 100%; height: 5px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.13);
       direction: ltr; outline: none; cursor: pointer;
     }
-    #seekBar::-webkit-slider-thumb {
+    #seekBar::-webkit-slider-thumb, .amb-vol::-webkit-slider-thumb {
       -webkit-appearance: none; appearance: none;
-      width: 18px; height: 18px; border-radius: 50%;
+      width: 16px; height: 16px; border-radius: 50%;
       background: var(--text);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
     }
     .times {
       display: flex; justify-content: space-between;
-      font-size: 0.78rem; color: var(--muted);
+      font-size: 0.76rem; color: var(--muted);
       direction: ltr; font-variant-numeric: tabular-nums;
     }
 
-    /* Sleek Tactile Transport Controls */
+    /* Tactile transport */
     .transport {
       display: flex; align-items: center; justify-content: center;
-      gap: 14px; direction: ltr; padding: 2px 0;
+      gap: 12px; direction: ltr; padding: 2px 0;
     }
     .c-btn, .play-btn {
       border: none; cursor: pointer; display: grid; place-items: center;
@@ -400,46 +289,32 @@
     }
     .c-btn:active { transform: scale(0.9); }
     .play-btn:active { transform: scale(0.92); }
-
     .c-btn {
-      width: 50px; height: 50px; border-radius: 50%;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      width: 48px; height: 48px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.075);
       color: var(--text); position: relative;
     }
     .c-btn:hover { background: var(--elevated); border-color: var(--border-strong); }
-    .c-btn svg { width: 21px; height: 21px; display: block; }
+    .c-btn svg { width: 20px; height: 20px; display: block; }
     .skip-num {
-      position: absolute; font-size: 0.58rem; font-weight: 800;
+      position: absolute; font-size: 0.56rem; font-weight: 800;
       top: 50%; left: 50%; transform: translate(-50%, -44%);
       pointer-events: none; line-height: 1;
     }
-
     .play-btn {
-      width: 74px; height: 74px; border-radius: 50%;
-      background: #f5f4f0;
-      color: #0e0e11;
+      width: 72px; height: 72px; border-radius: 50%;
+      background: #f5f4f0; color: #0e0e11;
       border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow:
-        0 10px 26px rgba(0, 0, 0, 0.48),
-        0 0 0 0 rgba(232, 173, 87, 0);
-      position: relative;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
     }
-    .play-btn:hover {
-      background: #ffffff;
-      transform: scale(1.03);
-    }
+    .play-btn:hover { background: #ffffff; transform: scale(1.03); }
     .play-btn.is-playing {
-      background: linear-gradient(155deg, #f5cb80 0%, #df9936 100%);
-      color: #161108;
-      border-color: rgba(255, 236, 198, 0.7);
-      box-shadow:
-        0 10px 28px rgba(232, 173, 87, 0.35),
-        0 0 0 6px rgba(232, 173, 87, 0.14);
+      background: linear-gradient(155deg, #f5cb80 0%, #df9c3b 100%);
+      color: #161108; border-color: rgba(255, 236, 198, 0.7);
+      box-shadow: 0 10px 28px rgba(232, 176, 92, 0.34), 0 0 0 6px rgba(232, 176, 92, 0.13);
     }
-    .play-btn svg {
-      width: 30px; height: 30px; display: block;
-    }
+    .play-btn svg { width: 28px; height: 28px; display: block; }
     .play-btn .icon-pause { display: none; }
     .play-btn.is-playing .icon-play { display: none; }
     .play-btn.is-playing .icon-pause { display: block; }
@@ -447,132 +322,211 @@
 
     .tools {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
     }
     .pill {
-      height: 44px; padding: 0 12px;
+      height: 41px; padding: 0 9px;
       border-radius: var(--radius-md);
       background: var(--elevated);
       border: 1px solid var(--border);
-      font-size: 0.84rem; font-weight: 600;
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      cursor: pointer;
+      font-size: 0.78rem; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      cursor: pointer; white-space: nowrap;
       transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
     .pill:hover { background: var(--hover); }
     .pill.on {
       background: var(--accent-soft);
-      border-color: rgba(232, 173, 87, 0.38);
+      border-color: rgba(232, 176, 92, 0.38);
       color: var(--accent);
     }
-    .pill svg { width: 16px; height: 16px; }
+    .pill svg { width: 15px; height: 15px; flex-shrink: 0; }
 
-    /* Sleep panel */
     .sleep-box {
       display: flex; flex-direction: column; gap: 10px;
-      padding: 14px; border-radius: var(--radius-lg);
+      padding: 13px; border-radius: var(--radius-lg);
       background: var(--elevated); border: 1px solid var(--border-strong);
     }
     .sleep-box[hidden] { display: none; }
-    .sleep-head {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.85rem;
-    }
-    .sleep-timer-txt {
-      color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums;
-    }
+    .sleep-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; }
+    .sleep-timer-txt { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
     .presets { display: flex; flex-wrap: wrap; gap: 6px; }
     .preset {
-      padding: 7px 12px; border-radius: 999px;
+      padding: 6px 12px; border-radius: 999px;
       background: var(--bg); border: 1px solid var(--border-strong);
-      font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      font-size: 0.78rem; font-weight: 600; cursor: pointer;
     }
     .preset:hover { border-color: var(--accent); color: var(--accent); }
     .sleep-row { display: flex; gap: 8px; align-items: center; }
     .sleep-row input {
-      width: 82px; height: 38px; border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg); color: var(--text);
-      text-align: center; font-size: 0.92rem; outline: none;
+      width: 78px; height: 36px; border-radius: 10px;
+      border: 1px solid var(--border-strong); background: var(--bg);
+      color: var(--text); text-align: center; font-size: 0.9rem; outline: none;
     }
-    .sleep-row input:focus { border-color: var(--accent); }
-    .sleep-row span { flex: 1; font-size: 0.78rem; color: var(--muted); }
+    .sleep-row span { flex: 1; font-size: 0.76rem; color: var(--muted); }
     .btn-start {
-      height: 38px; padding: 0 14px; border-radius: 10px; border: none;
+      height: 36px; padding: 0 14px; border-radius: 10px; border: none;
       background: var(--accent); color: var(--accent-dark);
-      font-size: 0.84rem; font-weight: 700; cursor: pointer;
+      font-size: 0.82rem; font-weight: 700; cursor: pointer;
     }
     .btn-stop {
-      height: 38px; padding: 0 12px; border-radius: 10px;
+      height: 36px; padding: 0 11px; border-radius: 10px;
       border: 1px solid var(--border-strong); background: transparent;
-      color: var(--muted); font-size: 0.82rem; cursor: pointer;
+      color: var(--muted); font-size: 0.8rem; cursor: pointer;
     }
 
-    /* Queue + External links */
-    .side { display: flex; flex-direction: column; gap: 16px; }
-    .head {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 12px;
+    /* Side column */
+    .side { display: flex; flex-direction: column; gap: 15px; }
+    .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+    .head h2 { font-size: 0.98rem; font-weight: 700; }
+    .head-right { display: flex; align-items: center; gap: 8px; }
+    .count { font-size: 0.78rem; color: var(--muted); }
+    .clear-btn {
+      font-size: 0.74rem; color: var(--muted);
+      background: transparent; border: none; cursor: pointer;
+      padding: 4px 7px; border-radius: 8px;
     }
-    .head h2 { font-size: 1rem; font-weight: 700; }
-    .count { font-size: 0.8rem; color: var(--muted); }
+    .clear-btn:hover { color: var(--danger); background: rgba(226, 109, 102, 0.1); }
 
-    .list {
-      display: flex; flex-direction: column; gap: 8px;
-      max-height: 360px; overflow-y: auto;
-    }
-    .empty {
-      text-align: center; padding: 34px 16px;
-      color: var(--muted); font-size: 0.88rem; line-height: 1.7;
-    }
-    .empty strong { display: block; color: var(--text); font-size: 0.98rem; margin-bottom: 4px; }
+    .list { display: flex; flex-direction: column; gap: 7px; max-height: 310px; overflow-y: auto; }
+    .empty { text-align: center; padding: 28px 14px; color: var(--muted); font-size: 0.85rem; line-height: 1.65; }
+    .empty strong { display: block; color: var(--text); font-size: 0.95rem; margin-bottom: 3px; }
 
     .item {
-      display: flex; align-items: center; gap: 11px;
-      padding: 10px 12px; border-radius: var(--radius-md);
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 10px; border-radius: var(--radius-md);
       background: var(--elevated); border: 1px solid transparent;
-      cursor: pointer; transition: background 0.14s ease, border-color 0.14s ease;
+      cursor: pointer; transition: background 0.13s ease, border-color 0.13s ease;
     }
     .item:hover { background: var(--hover); }
-    .item.active {
-      background: rgba(232, 173, 87, 0.1);
-      border-color: rgba(232, 173, 87, 0.38);
-    }
+    .item.active { background: rgba(232, 176, 92, 0.1); border-color: rgba(232, 176, 92, 0.36); }
     .thumb {
-      width: 44px; height: 44px; border-radius: 11px;
+      width: 40px; height: 40px; border-radius: 10px;
       background: var(--bg); color: var(--accent);
-      display: grid; place-items: center; flex-shrink: 0; font-size: 1.05rem;
+      display: grid; place-items: center; flex-shrink: 0; font-size: 0.98rem;
     }
     .i-info { flex: 1; min-width: 0; }
-    .i-title {
-      font-size: 0.88rem; font-weight: 600;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .i-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
-    .del {
-      width: 32px; height: 32px; border-radius: 9px; border: none;
+    .i-title { font-size: 0.86rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .i-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .row-btns { display: flex; align-items: center; gap: 2px; }
+    .r-btn {
+      width: 28px; height: 28px; border-radius: 8px; border: none;
       background: transparent; color: var(--muted); cursor: pointer;
-      display: grid; place-items: center;
+      display: grid; place-items: center; font-size: 0.82rem;
     }
-    .del:hover { color: var(--danger); background: rgba(255, 255, 255, 0.06); }
+    .r-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.08); }
+    .r-btn.del:hover { color: var(--danger); }
 
-    .links-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .ext-btn {
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-      height: 44px; padding: 0 12px; border-radius: var(--radius-md);
-      background: var(--elevated); border: 1px solid var(--border-strong);
-      font-size: 0.83rem; font-weight: 600; text-decoration: none;
-      transition: background 0.14s ease, border-color 0.14s ease;
+    /* Ambient Sleep Sounds */
+    .amb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 12px; }
+    .amb-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      padding: 11px 6px; border-radius: var(--radius-md);
+      background: var(--elevated); border: 1px solid var(--border);
+      font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
-    .ext-btn:hover { background: var(--hover); border-color: rgba(232, 173, 87, 0.4); }
-    .ext-btn.gold {
+    .amb-btn span.ico { font-size: 1.15rem; }
+    .amb-btn.on {
       background: var(--accent-soft);
-      border-color: rgba(232, 173, 87, 0.35);
+      border-color: rgba(232, 176, 92, 0.42);
       color: var(--accent);
     }
+    .amb-vol-row { display: flex; align-items: center; gap: 10px; font-size: 0.76rem; color: var(--muted); }
+    .amb-vol-row input { flex: 1; }
 
-    @media (max-width: 780px) {
+    .ext-btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      height: 42px; width: 100%; padding: 0 12px; border-radius: var(--radius-md);
+      background: var(--elevated); border: 1px solid var(--border-strong);
+      font-size: 0.82rem; font-weight: 600; text-decoration: none;
+    }
+    .ext-btn:hover { background: var(--hover); border-color: rgba(232, 176, 92, 0.4); color: var(--accent); }
+
+    .bt-row {
+      display: flex; align-items: center; gap: 11px;
+      padding: 11px 13px; border-radius: var(--radius-md);
+      background: var(--elevated); border: 1px solid var(--border);
+    }
+    .bt-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: rgba(94, 168, 255, 0.13); border: 1px solid rgba(94, 168, 255, 0.25);
+      color: #6ab4ff; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .bt-icon svg { width: 17px; height: 17px; }
+    .bt-copy strong { display: block; font-size: 0.82rem; }
+    .bt-copy span { display: block; font-size: 0.73rem; color: var(--muted); margin-top: 1px; line-height: 1.4; }
+
+    /* Luxury StandBy-inspired OLED Night Clock Overlay */
+    .night-overlay {
+      position: fixed; inset: 0; z-index: 999;
+      background: #000000;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 20px; padding: 28px; text-align: center;
+      user-select: none;
+    }
+    .night-overlay[hidden] { display: none !important; }
+
+    .dial-wrap {
+      position: relative;
+      width: min(72vw, 310px);
+      height: min(72vw, 310px);
+      display: grid;
+      place-items: center;
+    }
+    .dial-svg {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      transform: rotate(-90deg);
+    }
+    .dial-center {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .night-num {
+      direction: ltr;
+      font-size: clamp(2.8rem, 11vw, 4.1rem);
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: #f5e6c8;
+      line-height: 1;
+    }
+    .night-digital-only {
+      direction: ltr;
+      font-size: clamp(4.8rem, 19vw, 10.5rem);
+      font-weight: 200;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      color: rgba(245, 224, 184, 0.94);
+      line-height: 1;
+    }
+    .night-digital-only[hidden], .dial-wrap[hidden] { display: none !important; }
+    .night-date { font-size: 0.95rem; color: rgba(245, 244, 240, 0.48); letter-spacing: 0.01em; }
+    .night-track {
+      font-size: 0.9rem; color: rgba(232, 176, 92, 0.78);
+      max-width: 440px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .night-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .night-btn {
+      height: 42px; padding: 0 18px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(245, 244, 240, 0.85);
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+    }
+    .night-btn.accent {
+      border-color: rgba(232, 176, 92, 0.45);
+      background: rgba(232, 176, 92, 0.14);
+      color: var(--accent);
+    }
+    .night-exit {
+      position: absolute; bottom: max(20px, env(safe-area-inset-bottom));
+      font-size: 0.74rem; color: rgba(245, 244, 240, 0.28);
+    }
+
+    @media (max-width: 820px) {
       .grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -581,43 +535,33 @@
   <div class="wrap">
     <header class="topbar">
       <div class="brand">
-        <div class="logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <path d="M3 12v-1a9 9 0 0 1 18 0v1" />
-            <rect x="3" y="12" width="4" height="7" rx="2" />
-            <rect x="17" y="12" width="4" height="7" rx="2" />
-            <path d="M9 14v2M12 11.5v7M15 14v2" />
-          </svg>
-        </div>
+        <img class="brand-icon" src="./icon-180.png" alt="سَمر" />
         <div>
-          <h1>صوتك</h1>
-          <p>شغّل فيديوهاتك وصوتياتك والشاشة طافية</p>
+          <h1>سَمر</h1>
+          <p>رفيق ليلك للصوت والفيديو بدون نت</p>
         </div>
       </div>
 
-      <label class="add-main-btn" for="filePicker">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-          <line x1="12" y1="5" x2="12" y2="19" />
-          <line x1="5" y1="12" x2="19" y2="12" />
-        </svg>
-        <span>أضف فيديوهات</span>
-      </label>
-      <input id="filePicker" type="file" accept="video/*,audio/*" multiple hidden />
-    </header>
+      <div class="top-actions">
+        <button class="clock-pill" id="clockPill" type="button" aria-label="افتح ساعة الليل">
+          <span class="clock-pill-time" id="miniClock">--:--</span>
+          <span class="clock-pill-sep"></span>
+          <span class="clock-pill-mode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span>ساعة الليل</span>
+          </span>
+        </button>
 
-    <section class="clock-card" id="clockCard" role="button" tabindex="0" aria-label="افتح وضع ساعة الليل">
-      <div class="clock-left">
-        <div class="clock-time" id="clockTime">--<span class="colon">:</span>--</div>
-        <div class="clock-date" id="clockDate">—</div>
+        <label class="add-main-btn" for="filePicker">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>أضف مقاطع</span>
+        </label>
+        <input id="filePicker" type="file" accept="video/*,audio/*" multiple hidden />
       </div>
-      <div class="clock-actions">
-        <span class="night-pill">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          وضع الليل
-        </span>
-        <span class="bt-hint">اضغط لتكبير الساعة</span>
-      </div>
-    </section>
+    </header>
 
     <main class="grid">
       <section class="card player">
@@ -630,24 +574,27 @@
             </div>
           </div>
           <span class="badge" id="voiceBadge" hidden>تركيز الصوت</span>
-          <button class="fs-btn audio-only-btn" id="audioOnlyBtn" type="button" aria-label="وضع الصوت فقط لقفل الشاشة" title="صوت فقط لقفل الشاشة" hidden>
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          <button class="fs-btn audio-only-btn" id="audioOnlyBtn" type="button" aria-label="وضع الصوت فقط" hidden>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
             <span id="audioOnlyTxt">صوت فقط</span>
           </button>
-          <button class="fs-btn" id="fsBtn" type="button" aria-label="تكبير الفيديو" title="تكبير الفيديو" hidden>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="15 3 21 3 21 9"/>
-              <polyline points="9 21 3 21 3 15"/>
-              <line x1="21" y1="3" x2="14" y2="10"/>
-              <line x1="3" y1="21" x2="10" y2="14"/>
-            </svg>
+          <button class="fs-btn" id="fsBtn" type="button" aria-label="تكبير الفيديو" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
           </button>
         </div>
 
-        <div class="meta">
-          <h2 id="title">اختر فيديو أو صوت من جهازك</h2>
-          <p id="subtitle">يدعم التشغيل بالخلفية وأزرار مركز التحكم</p>
+        <div class="meta-row">
+          <div class="meta">
+            <h2 id="title">اختر فيديو أو صوت من جهازك</h2>
+            <p id="subtitle">يكمّل بالخلفية ويتذكّر آخر ثانية وصلت لها</p>
+          </div>
+          <button class="bm-save-btn" id="bmSaveBtn" type="button" title="احفظ لحظة">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            <span>علامة</span>
+          </button>
         </div>
+
+        <div class="bookmarks-bar" id="bookmarksBar" hidden></div>
 
         <div class="progress">
           <input id="seekBar" type="range" min="0" max="100" value="0" step="0.1" aria-label="التقديم والتأخير" />
@@ -692,10 +639,14 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
             <span id="repeatTxt">تكرار الكل</span>
           </button>
+          <button class="pill" id="shuffleBtn" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+            <span>عشوائي</span>
+          </button>
           <button class="pill" id="speedBtn" type="button">
             <span id="speedTxt">1×</span>
           </button>
-          <button class="pill" id="sleepBtn" type="button">
+          <button class="pill" id="sleepBtn" type="button" style="grid-column: span 2;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             <span id="sleepTxt">مؤقّت نوم</span>
           </button>
@@ -715,7 +666,7 @@
           </div>
           <div class="sleep-row">
             <input id="sleepInput" type="number" min="1" max="480" inputmode="numeric" placeholder="25" />
-            <span>دقيقة قبل الإيقاف الهادئ</span>
+            <span>دقيقة (يوطّي الصوت تدريجياً ويطفي كل شي)</span>
             <button class="btn-start" id="sleepStart" type="button">ابدأ</button>
             <button class="btn-stop" id="sleepStop" type="button" hidden>إلغاء</button>
           </div>
@@ -726,53 +677,91 @@
         <div class="card">
           <div class="head">
             <h2>قائمة التشغيل</h2>
-            <span class="count" id="count">0 مقاطع</span>
+            <div class="head-right">
+              <span class="count" id="count">0 مقاطع</span>
+              <button class="clear-btn" id="clearAllBtn" type="button" hidden>مسح الكل</button>
+            </div>
           </div>
           <div class="list" id="list">
             <div class="empty">
               <strong>قائمتك فاضية</strong>
-              اضغط «أضف فيديوهات» فوق عشان تضيف مقاطع تنعاد ورا بعض.
+              اضغط «أضف مقاطع» فوق عشان تضيف فيديوهات وصوتيات.
             </div>
           </div>
         </div>
 
+        <!-- Ambient Sleep Sounds (100% Offline Web Audio) -->
         <div class="card">
           <div class="head" style="margin-bottom:10px;">
-            <h2>إزالة الموسيقى</h2>
+            <h2>أصوات هادئة للنوم</h2>
+            <span class="count" id="ambStatus">متوقف</span>
           </div>
-          <a class="ext-btn gold" style="width:100%;" href="https://vocalremover.org" target="_blank" rel="noopener noreferrer">فصل الكلام عن الموسيقى (Vocal Remover) ↗</a>
+          <div class="amb-grid">
+            <button class="amb-btn" type="button" data-amb="rain">
+              <span class="ico">🌧</span>
+              <span>مطر خفيف</span>
+            </button>
+            <button class="amb-btn" type="button" data-amb="wind">
+              <span class="ico">🍃</span>
+              <span>هواء هادي</span>
+            </button>
+            <button class="amb-btn" type="button" data-amb="brown">
+              <span class="ico">🌙</span>
+              <span>ضوضاء عميقة</span>
+            </button>
+          </div>
+          <div class="amb-vol-row">
+            <span>صوت الخلفية</span>
+            <input class="amb-vol" id="ambVol" type="range" min="0" max="1" step="0.02" value="0.3" aria-label="مستوى أصوات النوم" />
+          </div>
         </div>
 
-        <div class="bt-row">
-          <div class="bt-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/>
-            </svg>
-          </div>
-          <div class="bt-copy">
-            <strong>تحكم سماعات البلوتوث مفعّل</strong>
-            <span>اضغط أو اضغط مرتين على السماعة للتشغيل، الإيقاف، التالي، أو السابق — حتى والشاشة طافية.</span>
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <a class="ext-btn" href="https://vocalremover.org" target="_blank" rel="noopener noreferrer">إزالة الموسيقى (Vocal Remover) ↗</a>
+          <div class="bt-row">
+            <div class="bt-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+            </div>
+            <div class="bt-copy">
+              <strong>تحكم سماعات البلوتوث مفعّل</strong>
+              <span>أزرار السماعة تتحكم بالتشغيل والتالي والسابق تلقائياً.</span>
+            </div>
           </div>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- Full-screen OLED Nightstand Clock -->
+  <!-- StandBy-inspired OLED Night Clock -->
   <div class="night-overlay" id="nightOverlay" hidden>
-    <div class="night-time" id="nightTime">--<span class="colon">:</span>--</div>
-    <div class="night-date" id="nightDate">—</div>
-    <div class="night-track" id="nightTrack">صوتك جاهز</div>
-    <div class="night-controls">
-      <button class="night-btn" id="nightPlayBtn" type="button">تشغيل / إيقاف</button>
-      <button class="night-btn" id="nightCloseBtn" type="button">رجوع للمشغّل</button>
+    <div class="dial-wrap" id="dialWrap">
+      <svg class="dial-svg" viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+        <g id="dialTicks"></g>
+        <circle id="secArc" cx="100" cy="100" r="90" fill="none" stroke="#e8b05c" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="565.48" stroke-dashoffset="565.48"/>
+      </svg>
+      <div class="dial-center">
+        <div class="night-num" id="dialTime">--:--</div>
+        <div class="night-date" id="dialDate">—</div>
+      </div>
     </div>
-    <div class="night-exit-hint">اضغط في أي مكان فارغ للخروج</div>
+
+    <div class="night-digital-only" id="digitalOnly" hidden>--:--</div>
+    <div class="night-date" id="digitalDate" hidden>—</div>
+
+    <div class="night-track" id="nightTrack">سَمر جاهز</div>
+    <div class="night-controls">
+      <button class="night-btn" id="nightRewBtn" type="button">−15 ث</button>
+      <button class="night-btn accent" id="nightPlayBtn" type="button">تشغيل / إيقاف</button>
+      <button class="night-btn" id="nightFwdBtn" type="button">+15 ث</button>
+      <button class="night-btn" id="nightStyleBtn" type="button">رقمي</button>
+      <button class="night-btn" id="nightCloseBtn" type="button">خروج</button>
+    </div>
+    <div class="night-exit">اضغط بأي مكان فارغ للرجوع</div>
   </div>
 
   <script>
     (() => {
-      // Tell iPadOS / iOS Safari this is a dedicated playback app (do not mute on lock/silent switch)
       if ("audioSession" in navigator) {
         try { navigator.audioSession.type = "playback"; } catch (_) {}
       }
@@ -787,6 +776,8 @@
       const voiceBadge = document.getElementById("voiceBadge");
       const titleEl = document.getElementById("title");
       const subEl = document.getElementById("subtitle");
+      const bmSaveBtn = document.getElementById("bmSaveBtn");
+      const bookmarksBar = document.getElementById("bookmarksBar");
       const seekBar = document.getElementById("seekBar");
       const curEl = document.getElementById("cur");
       const durEl = document.getElementById("dur");
@@ -798,6 +789,7 @@
       const voiceBtn = document.getElementById("voiceBtn");
       const repeatBtn = document.getElementById("repeatBtn");
       const repeatTxt = document.getElementById("repeatTxt");
+      const shuffleBtn = document.getElementById("shuffleBtn");
       const speedBtn = document.getElementById("speedBtn");
       const speedTxt = document.getElementById("speedTxt");
       const sleepBtn = document.getElementById("sleepBtn");
@@ -810,6 +802,9 @@
       const filePicker = document.getElementById("filePicker");
       const listEl = document.getElementById("list");
       const countEl = document.getElementById("count");
+      const clearAllBtn = document.getElementById("clearAllBtn");
+      const ambVol = document.getElementById("ambVol");
+      const ambStatus = document.getElementById("ambStatus");
 
       const speeds = [1, 1.25, 1.5, 2, 0.75];
       const modes = [
@@ -822,6 +817,7 @@
       let idx = -1;
       let speedI = 0;
       let modeI = 0;
+      let shuffleOn = false;
       let sleepTick = null;
       let sleepEnd = 0;
       let savedVol = 1;
@@ -829,10 +825,22 @@
       let audioOnlyMode = false;
       let userPaused = true;
 
-      // Per-element Web Audio graph so Voice Focus never permanently hijacks audio on lock
+      // Saved resume positions & bookmarks (localStorage)
+      const POS_KEY = "samar_positions_v1";
+      const BM_KEY = "samar_bookmarks_v1";
+      const loadJson = (k) => { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (_) { return {}; } };
+      const saveJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+      const positions = loadJson(POS_KEY);
+      const bookmarks = loadJson(BM_KEY);
+      let lastSaveAt = 0;
+
+      // Web Audio for Voice Focus
       let audioCtx = null;
       const sourceNodes = new WeakMap();
       let hp, lp, pk, voiceOn = false;
+
+      // Web Audio for Offline Ambient Sleep Sounds
+      let ambCtx = null, ambGain = null, ambSource = null, ambFilter = null, ambMode = null;
 
       const fmt = (s) => {
         if (!Number.isFinite(s) || s < 0) return "0:00";
@@ -863,44 +871,24 @@
         if (typeof videoEl.webkitEnterFullscreen === "function") {
           try { videoEl.webkitEnterFullscreen(); return; } catch (_) {}
         }
-        if (videoEl.requestFullscreen) {
-          videoEl.requestFullscreen().catch(() => {});
-        } else if (screen.requestFullscreen) {
-          screen.requestFullscreen().catch(() => {});
-        }
+        if (videoEl.requestFullscreen) videoEl.requestFullscreen().catch(() => {});
       }
-
-      fsBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        toggleFullscreen();
-      });
+      fsBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleFullscreen(); });
       videoEl.addEventListener("dblclick", toggleFullscreen);
 
       function routeAudioGraph(el, enable) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC || !el) return;
         if (!enable && !audioCtx) return;
-
         if (!audioCtx) {
           audioCtx = new AC();
           hp = audioCtx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 135;
           lp = audioCtx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3600;
           pk = audioCtx.createBiquadFilter(); pk.type = "peaking"; pk.frequency.value = 1600; pk.Q.value = 1.1; pk.gain.value = 5.5;
-          audioCtx.addEventListener("statechange", () => {
-            if (voiceOn && !userPaused && audioCtx.state === "suspended") {
-              audioCtx.resume().catch(() => {});
-            }
-          });
         }
-
         let src = sourceNodes.get(el);
         if (!src) {
-          try {
-            src = audioCtx.createMediaElementSource(el);
-            sourceNodes.set(el, src);
-          } catch (_) {
-            return;
-          }
+          try { src = audioCtx.createMediaElementSource(el); sourceNodes.set(el, src); } catch (_) { return; }
         }
         try { src.disconnect(); hp.disconnect(); lp.disconnect(); pk.disconnect(); } catch (_) {}
         if (enable) {
@@ -918,6 +906,128 @@
         voiceBadge.hidden = !on;
         routeAudioGraph(active, on);
       }
+
+      // Synthesized Offline Ambient Sleep Sounds (Rain / Wind / Brown noise)
+      function stopAmbient() {
+        if (ambSource) { try { ambSource.stop(); } catch (_) {} ambSource.disconnect(); ambSource = null; }
+        if (ambFilter) { ambFilter.disconnect(); ambFilter = null; }
+        ambMode = null;
+        ambStatus.textContent = "متوقف";
+        document.querySelectorAll("[data-amb]").forEach((b) => b.classList.remove("on"));
+      }
+
+      function startAmbient(mode) {
+        if (ambMode === mode) { stopAmbient(); return; }
+        stopAmbient();
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!ambCtx) {
+          ambCtx = new AC();
+          ambGain = ambCtx.createGain();
+          ambGain.gain.value = Number(ambVol.value);
+          ambGain.connect(ambCtx.destination);
+        }
+        if (ambCtx.state === "suspended") ambCtx.resume().catch(() => {});
+
+        const len = ambCtx.sampleRate * 3;
+        const buf = ambCtx.createBuffer(1, len, ambCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        if (mode === "brown") {
+          let last = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            data[i] = (last + 0.02 * w) / 1.02;
+            last = data[i];
+            data[i] *= 2.8;
+          }
+        } else {
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + w * 0.029;
+            b1 = 0.985 * b1 + w * 0.032;
+            b2 = 0.950 * b2 + w * 0.048;
+            data[i] = (b0 + b1 + b2 + w * 0.08) * 1.4;
+          }
+        }
+
+        ambSource = ambCtx.createBufferSource();
+        ambSource.buffer = buf;
+        ambSource.loop = true;
+
+        ambFilter = ambCtx.createBiquadFilter();
+        if (mode === "rain") {
+          ambFilter.type = "bandpass";
+          ambFilter.frequency.value = 1100;
+          ambFilter.Q.value = 0.45;
+          ambStatus.textContent = "مطر خفيف";
+        } else if (mode === "wind") {
+          ambFilter.type = "lowpass";
+          ambFilter.frequency.value = 420;
+          ambStatus.textContent = "هواء هادي";
+        } else {
+          ambFilter.type = "lowpass";
+          ambFilter.frequency.value = 260;
+          ambStatus.textContent = "ضوضاء عميقة";
+        }
+
+        ambSource.connect(ambFilter).connect(ambGain);
+        ambSource.start();
+        ambMode = mode;
+        document.querySelectorAll("[data-amb]").forEach((b) =>
+          b.classList.toggle("on", b.dataset.amb === mode)
+        );
+      }
+
+      document.querySelectorAll("[data-amb]").forEach((btn) =>
+        btn.addEventListener("click", () => startAmbient(btn.dataset.amb))
+      );
+      ambVol.addEventListener("input", () => {
+        if (ambGain) ambGain.gain.value = Number(ambVol.value);
+      });
+
+      // Bookmarks
+      function renderBookmarks() {
+        const it = idx >= 0 ? items[idx] : null;
+        const list = it ? (bookmarks[it.key] || []) : [];
+        if (!list.length) { bookmarksBar.hidden = true; bookmarksBar.innerHTML = ""; return; }
+        bookmarksBar.hidden = false;
+        bookmarksBar.innerHTML = list.map((sec, bi) => `
+          <span class="bm-chip" data-jump="${sec}">
+            <span>${fmt(sec)}</span>
+            <span class="bm-x" data-bmdel="${bi}" aria-label="حذف">×</span>
+          </span>
+        `).join("");
+        bookmarksBar.querySelectorAll(".bm-chip").forEach((ch) =>
+          ch.addEventListener("click", () => {
+            if (active.src) { active.currentTime = Number(ch.dataset.jump); syncPositionState(); }
+          })
+        );
+        bookmarksBar.querySelectorAll("[data-bmdel]").forEach((x) =>
+          x.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (!it) return;
+            list.splice(Number(x.dataset.bmdel), 1);
+            bookmarks[it.key] = list;
+            saveJson(BM_KEY, bookmarks);
+            renderBookmarks();
+          })
+        );
+      }
+
+      bmSaveBtn.addEventListener("click", () => {
+        if (idx < 0 || !active.src) return;
+        const it = items[idx];
+        const sec = Math.floor(active.currentTime || 0);
+        const list = bookmarks[it.key] || [];
+        if (!list.includes(sec)) {
+          list.push(sec);
+          list.sort((a, b) => a - b);
+          bookmarks[it.key] = list.slice(-12);
+          saveJson(BM_KEY, bookmarks);
+          renderBookmarks();
+        }
+      });
 
       function syncPositionState() {
         if (!("mediaSession" in navigator) || !navigator.mediaSession.setPositionState) return;
@@ -937,51 +1047,59 @@
         navigator.mediaSession.metadata = new MediaMetadata({
           title: it.title,
           artist: it.sub || "سماعات بلوتوث",
-          album: "صوتك",
-          artwork: [
-            { src: coverUrl, sizes: "1280x720", type: "image/jpeg" },
-          ],
+          album: "سَمر",
+          artwork: [{ src: coverUrl, sizes: "1280x720", type: "image/jpeg" }],
         });
-        const safeSet = (action, fn) => {
-          try { navigator.mediaSession.setActionHandler(action, fn); } catch (_) {}
-        };
+        const safeSet = (a, fn) => { try { navigator.mediaSession.setActionHandler(a, fn); } catch (_) {} };
         safeSet("play", () => { userPaused = false; active.play().catch(() => {}); });
         safeSet("pause", () => { userPaused = true; active.pause(); });
         safeSet("stop", () => { userPaused = true; active.pause(); active.currentTime = 0; syncPositionState(); });
-        safeSet("seekbackward", (d) => {
-          active.currentTime = Math.max(0, active.currentTime - (d?.seekOffset || 15));
-          syncPositionState();
-        });
-        safeSet("seekforward", (d) => {
-          active.currentTime = Math.min(active.duration || 0, active.currentTime + (d?.seekOffset || 15));
-          syncPositionState();
-        });
-        safeSet("previoustrack", () => { if (items.length) playAt((idx - 1 + items.length) % items.length); });
-        safeSet("nexttrack", () => { if (items.length) playAt((idx + 1) % items.length); });
-        safeSet("seekto", (d) => {
-          if (d?.seekTime != null && Number.isFinite(d.seekTime)) {
-            active.currentTime = d.seekTime;
-            syncPositionState();
-          }
-        });
+        safeSet("seekbackward", (d) => { active.currentTime = Math.max(0, active.currentTime - (d?.seekOffset || 15)); syncPositionState(); });
+        safeSet("seekforward", (d) => { active.currentTime = Math.min(active.duration || 0, active.currentTime + (d?.seekOffset || 15)); syncPositionState(); });
+        safeSet("previoustrack", playPrev);
+        safeSet("nexttrack", playNext);
+        safeSet("seekto", (d) => { if (d?.seekTime != null && Number.isFinite(d.seekTime)) { active.currentTime = d.seekTime; syncPositionState(); } });
       }
 
-      // Live Arabic Clock + Full-screen OLED Nightstand Mode
-      const clockCard = document.getElementById("clockCard");
-      const clockTime = document.getElementById("clockTime");
-      const clockDate = document.getElementById("clockDate");
+      // Luxury StandBy Dial + Minimal Digital Clock
+      const dialTicks = document.getElementById("dialTicks");
+      for (let i = 0; i < 60; i++) {
+        const angle = (i * 6) * Math.PI / 180;
+        const isHour = i % 5 === 0;
+        const r1 = isHour ? 78 : 83;
+        const r2 = 86;
+        const x1 = 100 + r1 * Math.cos(angle);
+        const y1 = 100 + r1 * Math.sin(angle);
+        const x2 = 100 + r2 * Math.cos(angle);
+        const y2 = 100 + r2 * Math.sin(angle);
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", x1); line.setAttribute("y1", y1);
+        line.setAttribute("x2", x2); line.setAttribute("y2", y2);
+        line.setAttribute("stroke", isHour ? "rgba(245,244,240,0.42)" : "rgba(245,244,240,0.14)");
+        line.setAttribute("stroke-width", isHour ? "1.8" : "0.9");
+        line.setAttribute("stroke-linecap", "round");
+        dialTicks.appendChild(line);
+      }
+
+      const miniClock = document.getElementById("miniClock");
+      const clockPill = document.getElementById("clockPill");
       const nightOverlay = document.getElementById("nightOverlay");
-      const nightTime = document.getElementById("nightTime");
-      const nightDate = document.getElementById("nightDate");
+      const dialWrap = document.getElementById("dialWrap");
+      const dialTime = document.getElementById("dialTime");
+      const dialDate = document.getElementById("dialDate");
+      const secArc = document.getElementById("secArc");
+      const digitalOnly = document.getElementById("digitalOnly");
+      const digitalDate = document.getElementById("digitalDate");
       const nightTrack = document.getElementById("nightTrack");
       const nightPlayBtn = document.getElementById("nightPlayBtn");
+      const nightRewBtn = document.getElementById("nightRewBtn");
+      const nightFwdBtn = document.getElementById("nightFwdBtn");
+      const nightStyleBtn = document.getElementById("nightStyleBtn");
       const nightCloseBtn = document.getElementById("nightCloseBtn");
+      let dialMode = true;
 
-      const dateFmt = new Intl.DateTimeFormat("ar-JO", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-      });
+      const dateFmt = new Intl.DateTimeFormat("ar-JO", { weekday: "long", day: "numeric", month: "long" });
+      const CIRC = 2 * Math.PI * 90;
 
       function updateClock() {
         const now = new Date();
@@ -989,43 +1107,84 @@
         const ampm = h >= 12 ? "م" : "ص";
         h = h % 12 || 12;
         const m = String(now.getMinutes()).padStart(2, "0");
-        const s = String(now.getSeconds()).padStart(2, "0");
-        const dateStr = dateFmt.format(now);
-        clockTime.innerHTML = `<span class="ampm">${ampm}</span>${String(h).padStart(2, "0")}<span class="colon">:</span>${m}<span class="secs">${s}</span>`;
-        clockDate.textContent = dateStr;
-        nightTime.innerHTML = `${String(h).padStart(2, "0")}<span class="colon">:</span>${m}`;
-        nightDate.textContent = `${dateStr} • ${ampm}`;
+        const s = now.getSeconds();
+        const hhmm = `${h}:${m}`;
+        const dStr = dateFmt.format(now);
+        miniClock.textContent = `${hhmm} ${ampm}`;
+        dialTime.textContent = hhmm;
+        dialDate.textContent = `${dStr}`;
+        digitalOnly.textContent = hhmm;
+        digitalDate.textContent = `${dStr} • ${ampm}`;
+        secArc.setAttribute("stroke-dashoffset", String(CIRC * (1 - s / 60)));
         if (idx >= 0 && items[idx]) nightTrack.textContent = items[idx].title;
       }
       updateClock();
       setInterval(updateClock, 1000);
 
-      clockCard.addEventListener("click", () => { nightOverlay.hidden = false; updateClock(); });
-      clockCard.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nightOverlay.hidden = false; updateClock(); }
+      clockPill.addEventListener("click", () => { nightOverlay.hidden = false; updateClock(); });
+      nightStyleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        dialMode = !dialMode;
+        dialWrap.hidden = !dialMode;
+        digitalOnly.hidden = dialMode;
+        digitalDate.hidden = dialMode;
+        nightStyleBtn.textContent = dialMode ? "رقمي" : "دائري";
       });
-      nightCloseBtn.addEventListener("click", (e) => { e.stopPropagation(); nightOverlay.hidden = true; });
       nightPlayBtn.addEventListener("click", (e) => { e.stopPropagation(); playBtn.click(); });
+      nightRewBtn.addEventListener("click", (e) => { e.stopPropagation(); rewBtn.click(); });
+      nightFwdBtn.addEventListener("click", (e) => { e.stopPropagation(); fwdBtn.click(); });
+      nightCloseBtn.addEventListener("click", (e) => { e.stopPropagation(); nightOverlay.hidden = true; });
       nightOverlay.addEventListener("click", () => { nightOverlay.hidden = true; });
 
       function render() {
         countEl.textContent = `${items.length} ${items.length === 1 ? "مقطع" : "مقاطع"}`;
+        clearAllBtn.hidden = items.length === 0;
         if (!items.length) {
-          listEl.innerHTML = `<div class="empty"><strong>قائمتك فاضية</strong>اضغط «أضف فيديوهات» فوق عشان تضيف مقاطع تنعاد ورا بعض.</div>`;
+          listEl.innerHTML = `<div class="empty"><strong>قائمتك فاضية</strong>اضغط «أضف مقاطع» فوق عشان تضيف فيديوهات وصوتيات.</div>`;
           return;
         }
-        listEl.innerHTML = items.map((it, i) => `
-          <div class="item ${i === idx ? "active" : ""}" data-i="${i}">
-            <div class="thumb">${it.isVideo ? "▶" : "♪"}</div>
-            <div class="i-info">
-              <div class="i-title">${it.title.replace(/</g, "&lt;")}</div>
-              <div class="i-sub">${it.sub}</div>
-            </div>
-            <button class="del" type="button" data-d="${i}" aria-label="حذف">✕</button>
-          </div>
-        `).join("");
+        listEl.innerHTML = items.map((it, i) => {
+          const saved = positions[it.key];
+          const resumeTxt = saved && saved > 8 ? ` • عند ${fmt(saved)}` : "";
+          return `
+            <div class="item ${i === idx ? "active" : ""}" data-i="${i}">
+              <div class="thumb">${it.isVideo ? "▶" : "♪"}</div>
+              <div class="i-info">
+                <div class="i-title">${it.title.replace(/</g, "&lt;")}</div>
+                <div class="i-sub">${it.sub}${resumeTxt}</div>
+              </div>
+              <div class="row-btns">
+                ${i > 0 ? `<button class="r-btn" type="button" data-up="${i}" aria-label="أعلى">↑</button>` : ""}
+                ${i < items.length - 1 ? `<button class="r-btn" type="button" data-dn="${i}" aria-label="أسفل">↓</button>` : ""}
+                <button class="r-btn del" type="button" data-d="${i}" aria-label="حذف">✕</button>
+              </div>
+            </div>`;
+        }).join("");
+
         listEl.querySelectorAll(".item").forEach((el) =>
-          el.addEventListener("click", () => playAt(Number(el.dataset.i)))
+          el.addEventListener("click", () => {
+            const i = Number(el.dataset.i);
+            const saved = positions[items[i].key] || 0;
+            playAt(i, saved > 8 ? saved : 0);
+          })
+        );
+        listEl.querySelectorAll("[data-up]").forEach((b) =>
+          b.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const i = Number(b.dataset.up);
+            [items[i - 1], items[i]] = [items[i], items[i - 1]];
+            if (idx === i) idx = i - 1; else if (idx === i - 1) idx = i;
+            render();
+          })
+        );
+        listEl.querySelectorAll("[data-dn]").forEach((b) =>
+          b.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const i = Number(b.dataset.dn);
+            [items[i + 1], items[i]] = [items[i], items[i + 1]];
+            if (idx === i) idx = i + 1; else if (idx === i + 1) idx = i;
+            render();
+          })
         );
         listEl.querySelectorAll("[data-d]").forEach((btn) =>
           btn.addEventListener("click", (e) => {
@@ -1033,20 +1192,48 @@
             const i = Number(btn.dataset.d);
             URL.revokeObjectURL(items[i].url);
             items.splice(i, 1);
-            if (i === idx) {
-              userPaused = true;
-              audioEl.pause(); audioEl.removeAttribute("src");
-              videoEl.pause(); videoEl.removeAttribute("src");
-              idx = -1;
-              audioOnlyMode = false;
-              setVisualMode(false, false);
-              titleEl.textContent = "اختر فيديو أو صوت من جهازك";
-              subEl.textContent = "يدعم التشغيل بالخلفية وأزرار مركز التحكم";
-              seekBar.value = 0; curEl.textContent = "0:00"; durEl.textContent = "0:00";
-            } else if (i < idx) idx--;
+            if (i === idx) resetPlayer();
+            else if (i < idx) idx--;
             render();
           })
         );
+      }
+
+      function resetPlayer() {
+        userPaused = true;
+        audioEl.pause(); audioEl.removeAttribute("src");
+        videoEl.pause(); videoEl.removeAttribute("src");
+        idx = -1;
+        audioOnlyMode = false;
+        setVisualMode(false, false);
+        titleEl.textContent = "اختر فيديو أو صوت من جهازك";
+        subEl.textContent = "يكمّل بالخلفية ويتذكّر آخر ثانية وصلت لها";
+        seekBar.value = 0; curEl.textContent = "0:00"; durEl.textContent = "0:00";
+        renderBookmarks();
+      }
+
+      clearAllBtn.addEventListener("click", () => {
+        items.forEach((it) => URL.revokeObjectURL(it.url));
+        items = [];
+        resetPlayer();
+        render();
+      });
+
+      function playNext() {
+        if (!items.length) return;
+        if (shuffleOn && items.length > 1) {
+          let r;
+          do { r = Math.floor(Math.random() * items.length); } while (r === idx);
+          playAt(r, 0);
+        } else {
+          playAt((idx + 1) % items.length, 0);
+        }
+      }
+
+      function playPrev() {
+        if (!items.length) return;
+        if (active.currentTime > 4) { active.currentTime = 0; return; }
+        playAt((idx - 1 + items.length) % items.length, 0);
       }
 
       function playAt(i, startTime = 0, forceAudio = null) {
@@ -1056,9 +1243,8 @@
 
         const useVideo = it.isVideo && !audioOnlyMode;
         const prev = active;
-        if (prev && prev !== (useVideo ? videoEl : audioEl)) {
-          prev.pause();
-        }
+        if (prev && prev !== (useVideo ? videoEl : audioEl)) prev.pause();
+
         active = useVideo ? videoEl : audioEl;
         active.src = it.url;
         active.playbackRate = speeds[speedI];
@@ -1067,38 +1253,34 @@
 
         setVisualMode(useVideo, it.isVideo);
         titleEl.textContent = it.title;
-        subEl.textContent = useVideo ? "فيديو — اضغط «صوت فقط» لتشغيل مستمر عند قفل الشاشة" : (it.isVideo ? "صوت فقط — يكمّل والشاشة طافية" : "صوت — يكمّل والشاشة طافية");
+        subEl.textContent = useVideo
+          ? "فيديو — اضغط «صوت فقط» للتشغيل عند قفل الشاشة"
+          : (it.isVideo ? "صوت فقط — يكمّل والشاشة طافية" : "صوت — يكمّل والشاشة طافية");
         syncMediaSession(it);
         render();
+        renderBookmarks();
 
         const beginPlay = () => {
           if (startTime > 0 && Number.isFinite(active.duration)) {
-            active.currentTime = Math.min(startTime, Math.max(0, active.duration - 0.5));
+            active.currentTime = Math.min(startTime, Math.max(0, active.duration - 1));
           }
           userPaused = false;
           active.play().catch(() => {});
         };
-
-        if (startTime > 0) {
-          active.addEventListener("loadedmetadata", beginPlay, { once: true });
-        } else {
-          beginPlay();
-        }
+        if (startTime > 0) active.addEventListener("loadedmetadata", beginPlay, { once: true });
+        else beginPlay();
       }
 
-      // One-tap toggle between Video and Audio-Only (<audio> keeps playing seamlessly with iPad locked!)
       audioOnlyBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         if (idx < 0 || !items[idx] || !items[idx].isVideo) return;
-        const t = active.currentTime || 0;
-        playAt(idx, t, !audioOnlyMode);
+        playAt(idx, active.currentTime || 0, !audioOnlyMode);
       });
 
       function clearSleep() {
-        clearInterval(sleepTick);
-        sleepTick = null;
-        sleepEnd = 0;
+        clearInterval(sleepTick); sleepTick = null; sleepEnd = 0;
         active.volume = savedVol;
+        if (ambGain) ambGain.gain.value = Number(ambVol.value);
         sleepTxt.textContent = "مؤقّت نوم";
         sleepClock.textContent = "غير مفعّل";
         sleepBtn.classList.remove("on");
@@ -1110,6 +1292,7 @@
         if (!clean) return;
         clearSleep();
         savedVol = active.volume || 1;
+        const startAmbVol = Number(ambVol.value);
         sleepEnd = Date.now() + clean * 60000;
         sleepBtn.classList.add("on");
         sleepStop.hidden = false;
@@ -1118,11 +1301,16 @@
           if (left <= 0) {
             userPaused = true;
             active.pause();
+            stopAmbient();
             clearSleep();
             sleepClock.textContent = "تم الإيقاف";
             return;
           }
-          if (left <= 10000) active.volume = Math.max(0, (left / 10000) * savedVol);
+          if (left <= 10000) {
+            const ratio = Math.max(0, left / 10000);
+            active.volume = ratio * savedVol;
+            if (ambGain) ambGain.gain.value = ratio * startAmbVol;
+          }
           const sec = Math.ceil(left / 1000);
           sleepClock.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
           sleepTxt.textContent = `${Math.max(1, Math.ceil(sec / 60))} د`;
@@ -1147,10 +1335,15 @@
         });
         el.addEventListener("ended", () => {
           if (el !== active) return;
+          if (idx >= 0 && items[idx]) {
+            delete positions[items[idx].key];
+            saveJson(POS_KEY, positions);
+          }
           const mode = modes[modeI].id;
           if (mode === "one") { active.currentTime = 0; active.play().catch(() => {}); }
-          else if (idx + 1 < items.length) playAt(idx + 1);
-          else if (mode === "all" && items.length) playAt(0);
+          else if (shuffleOn && items.length > 1) playNext();
+          else if (idx + 1 < items.length) playAt(idx + 1, 0);
+          else if (mode === "all" && items.length) playAt(0, 0);
         });
         el.addEventListener("loadedmetadata", () => {
           if (el !== active) return;
@@ -1163,21 +1356,24 @@
           if (!seekBar.matches(":active")) seekBar.value = active.currentTime || 0;
           curEl.textContent = fmt(active.currentTime);
           syncPositionState();
+          // Persist playback position every 3 seconds
+          const now = Date.now();
+          if (idx >= 0 && items[idx] && now - lastSaveAt > 3000) {
+            lastSaveAt = now;
+            positions[items[idx].key] = Math.floor(active.currentTime || 0);
+            saveJson(POS_KEY, positions);
+          }
         });
       }
-
       bindMediaEvents(audioEl);
       bindMediaEvents(videoEl);
 
-      // Keep audio alive if iPadOS attempts to pause on screen lock
       document.addEventListener("visibilitychange", () => {
-        if (document.hidden && !userPaused && active && active.src) {
-          if (active.paused) {
-            active.play().catch(() => {});
-          }
-          if (audioCtx && voiceOn && audioCtx.state === "suspended") {
-            audioCtx.resume().catch(() => {});
-          }
+        if (document.hidden && !userPaused && active && active.src && active.paused) {
+          active.play().catch(() => {});
+        }
+        if (document.hidden && audioCtx && voiceOn && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
         }
       });
 
@@ -1188,6 +1384,7 @@
         files.forEach((f) => {
           const v = isVidFile(f);
           items.push({
+            key: `${f.name}_${f.size}`,
             title: f.name.replace(/\.[^.]+$/, ""),
             sub: v ? "فيديو" : "صوت",
             url: URL.createObjectURL(f),
@@ -1195,7 +1392,10 @@
           });
         });
         render();
-        if (wasEmpty || idx === -1) playAt(0, 0, false);
+        if (wasEmpty || idx === -1) {
+          const saved = positions[items[0].key] || 0;
+          playAt(0, saved > 8 ? saved : 0, false);
+        }
         filePicker.value = "";
       });
 
@@ -1205,13 +1405,10 @@
           userPaused = false;
           if (audioCtx && voiceOn && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
           active.play().catch(() => {});
-        } else {
-          userPaused = true;
-          active.pause();
-        }
+        } else { userPaused = true; active.pause(); }
       });
-      prevBtn.addEventListener("click", () => { if (items.length) playAt((idx - 1 + items.length) % items.length); });
-      nextBtn.addEventListener("click", () => { if (items.length) playAt((idx + 1) % items.length); });
+      prevBtn.addEventListener("click", playPrev);
+      nextBtn.addEventListener("click", playNext);
       rewBtn.addEventListener("click", () => { if (active.src) { active.currentTime = Math.max(0, active.currentTime - 15); syncPositionState(); } });
       fwdBtn.addEventListener("click", () => { if (active.src && Number.isFinite(active.duration)) { active.currentTime = Math.min(active.duration, active.currentTime + 15); syncPositionState(); } });
       voiceBtn.addEventListener("click", () => toggleVoice(!voiceOn));
@@ -1219,6 +1416,11 @@
         modeI = (modeI + 1) % modes.length;
         repeatTxt.textContent = modes[modeI].label;
         repeatBtn.classList.toggle("on", modes[modeI].id !== "off");
+      });
+      shuffleBtn.addEventListener("click", () => {
+        shuffleOn = !shuffleOn;
+        shuffleBtn.classList.toggle("on", shuffleOn);
+        shuffleBtn.setAttribute("aria-pressed", String(shuffleOn));
       });
       speedBtn.addEventListener("click", () => {
         speedI = (speedI + 1) % speeds.length;

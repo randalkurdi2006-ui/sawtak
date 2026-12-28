@@ -1,5 +1,13 @@
-const CACHE_NAME = "sawtak-pages-v4";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./cover.jpg"];
+const CACHE_NAME = "samar-pages-v5";
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./cover.jpg",
+  "./icon-180.png",
+  "./icon-192.png",
+  "./icon-512.png",
+];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));

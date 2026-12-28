@@ -1,19 +1,25 @@
 {
-  "name": "صوتك",
-  "short_name": "صوتك",
-  "description": "مشغّل فيديو وصوت للآيباد يعمل بالخلفية وبدون نت مع تحكم من مركز التحكم، تكرار القائمة، ومؤقت نوم مخصّص.",
+  "name": "سَمر",
+  "short_name": "سَمر",
+  "description": "سَمر — مشغّل ليلي أنيق للفيديو والصوت على الآيباد يعمل بالخلفية وبدون نت، مع ساعة ليلية، أصوات مريحة للنوم، تحكم سماعات البلوتوث، ومؤقت نوم ذكي.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0A0A0D",
-  "theme_color": "#0A0A0D",
+  "background_color": "#09090B",
+  "theme_color": "#09090B",
   "lang": "ar",
   "dir": "rtl",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
